@@ -1,5 +1,5 @@
 import type { TimetableRow } from "@/lib/avionio";
-import type { BoardStatus, Direction, Flight } from "@/lib/types";
+import type { BoardStatus, Direction, Flight, StatusFilter } from "@/lib/types";
 import {
   isOperationalDelay,
   resolveLocalDate,
@@ -12,10 +12,30 @@ const PRESENTATION: Record<BoardStatus, { statusLabel: string; mark: string }> =
   boarding: { statusLabel: "登机", mark: "▶" },
   delayed: { statusLabel: "延误", mark: "▲" },
   cancelled: { statusLabel: "取消", mark: "×" },
-  retimed: { statusLabel: "改签", mark: "◆" },
+  retimed: { statusLabel: "调时", mark: "◆" },
   diverted: { statusLabel: "备降", mark: "↪" },
   unknown: { statusLabel: "未知", mark: "·" },
 };
+
+export const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
+  { value: "all", label: "全部" },
+  { value: "ontime", label: "准点" },
+  { value: "boarding", label: "登机" },
+  { value: "delayed", label: "延误" },
+  { value: "cancelled", label: "取消" },
+  { value: "retimed", label: "调时" },
+  { value: "diverted", label: "备降" },
+  { value: "unknown", label: "未知" },
+];
+
+export function statusFilterLabel(filter: StatusFilter): string {
+  return STATUS_FILTERS.find((item) => item.value === filter)?.label ?? "全部";
+}
+
+export function matchesStatusFilter(flight: Pick<Flight, "statusLabel">, filter: StatusFilter): boolean {
+  if (filter === "all") return true;
+  return flight.statusLabel === statusFilterLabel(filter);
+}
 
 export function isCompleted(direction: Direction, kind: TimetableRow["kind"]): boolean {
   if (direction === "departures") return kind === "departed";

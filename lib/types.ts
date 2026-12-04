@@ -1,6 +1,14 @@
 export type Direction = "departures" | "arrivals";
 
-export type StatusFilter = "all" | "delayed" | "cancelled";
+export type StatusFilter =
+  | "all"
+  | "ontime"
+  | "boarding"
+  | "delayed"
+  | "cancelled"
+  | "retimed"
+  | "diverted"
+  | "unknown";
 
 export type BoardStatus =
   | "ontime"

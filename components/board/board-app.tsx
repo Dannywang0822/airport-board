@@ -1,26 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AirportSelect } from "@/components/board/airport-select";
-import { AuxList, FlightCards, FlightTable, standLabel } from "@/components/board/flight-views";
-import { RouteCode, StatusMark } from "@/components/board/status-mark";
+import { AirportSelect, PeerSelect } from "@/components/board/airport-select";
+import { FlightCards, FlightTable } from "@/components/board/flight-views";
 import { Button } from "@/components/ui/button";
-import { AIRPORTS, DEFAULT_AIRPORT, findAirport } from "@/lib/airports";
+import { AIRPORTS, DEFAULT_AIRPORT, findAirport, shortAirportName } from "@/lib/airports";
 import { withBasePath } from "@/lib/base-path";
-import type { BoardPayload, Direction, Flight, StatusFilter } from "@/lib/types";
+import { emptySelectionMessage } from "@/lib/board-copy";
+import { STATUS_FILTERS, matchesStatusFilter, statusFilterLabel } from "@/lib/flights";
+import type { BoardPayload, Direction, StatusFilter } from "@/lib/types";
 
 const POLL_MS = 30_000;
+const STATUS_VALUES = STATUS_FILTERS.map((item) => item.value);
 
 type Distance = "near" | "wall" | "far";
-
-function applyFilters(flights: Flight[], status: StatusFilter, peer: string): Flight[] {
-  return flights.filter((flight) => {
-    if (peer !== "all" && flight.counterpart !== peer) return false;
-    if (status === "delayed") return flight.delayed;
-    if (status === "cancelled") return flight.cancelled;
-    return true;
-  });
-}
 
 function readInitialAirport(): string {
   if (typeof window === "undefined") return DEFAULT_AIRPORT;
@@ -56,9 +49,9 @@ export function BoardApp() {
   useEffect(() => {
     setAirportCode(readInitialAirport());
     setDirection(readEnum("flow", ["departures", "arrivals"] as const, "departures"));
-    setStatus(readEnum("status", ["all", "delayed", "cancelled"] as const, "all"));
+    setStatus(readEnum("status", STATUS_VALUES, "all"));
     const storedPeer = new URLSearchParams(window.location.search).get("peer");
-    if (storedPeer) setPeer(storedPeer);
+    if (storedPeer) setPeer(storedPeer.toUpperCase());
     const storedTheme = window.localStorage.getItem("board-theme");
     setTheme(storedTheme === "light" ? "light" : "dark");
     const storedDistance = window.localStorage.getItem("board-distance");
@@ -113,9 +106,9 @@ export function BoardApp() {
         const nextStatuses = new Map<string, string>();
         const changed = new Set<string>();
         for (const flight of [...payload.departures, ...payload.arrivals]) {
-          nextStatuses.set(flight.id, flight.status);
+          nextStatuses.set(flight.id, `${flight.statusLabel}|${flight.estimatedLabel ?? ""}|${flight.gate ?? ""}|${flight.belt ?? ""}`);
           const before = previous.current.get(flight.id);
-          if (before && before !== flight.status) changed.add(flight.id);
+          if (before && before !== nextStatuses.get(flight.id)) changed.add(flight.id);
         }
         previous.current = nextStatuses;
         if (changed.size > 0) {
@@ -154,139 +147,182 @@ export function BoardApp() {
   }, [ready, airportCode]);
 
   const airport = findAirport(airportCode) ?? AIRPORTS.find((item) => item.iata === DEFAULT_AIRPORT)!;
+  const airportName = shortAirportName(airport);
   const offsetSeconds = board?.offsetSeconds ?? 28800;
   const zone = board?.zoneLabel ?? "GMT+8";
   const clock = useMemo(() => formatClock(now, offsetSeconds), [now, offsetSeconds]);
+  const departures = board?.departures ?? [];
+  const arrivals = board?.arrivals ?? [];
   const active = useMemo(
     () => (direction === "departures" ? board?.departures ?? [] : board?.arrivals ?? []),
     [board, direction],
   );
-  const other = direction === "departures" ? board?.arrivals ?? [] : board?.departures ?? [];
-  const otherDirection: Direction = direction === "departures" ? "arrivals" : "departures";
 
-  const peers = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const flight of active) {
-      if (!map.has(flight.counterpart)) map.set(flight.counterpart, flight.counterpartName);
+  const peerOptions = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const item of AIRPORTS) {
+      if (item.iata === airport.iata) continue;
+      seen.set(item.iata, shortAirportName(item));
     }
-    return [...map.entries()].sort((a, b) => a[1].localeCompare(b[1], "zh-CN") || a[0].localeCompare(b[0]));
-  }, [active]);
+    for (const flight of active) {
+      if (flight.counterpart === airport.iata) continue;
+      if (!seen.has(flight.counterpart)) seen.set(flight.counterpart, flight.counterpartName);
+    }
+    const items = [...seen.entries()]
+      .sort((a, b) => a[1].localeCompare(b[1], "zh-Hans") || a[0].localeCompare(b[0]))
+      .map(([code, name]) => ({
+        value: code,
+        label: `${name} ${code}`,
+        keywords: `${name} ${code}`,
+      }));
+    return [{ value: "all", label: "全部", keywords: "全部 all" }, ...items];
+  }, [active, airport.iata]);
 
   useEffect(() => {
-    if (!board) return;
-    if (peer !== "all" && !peers.some(([code]) => code === peer)) setPeer("all");
-  }, [board, peer, peers]);
+    if (!board || peer === "all") return;
+    if (findAirport(peer) || active.some((flight) => flight.counterpart === peer)) return;
+    setPeer("all");
+  }, [board, peer, active]);
 
-  const flights = applyFilters(active, status, peer);
-  const auxFlights = applyFilters(other, status, peer);
-  const exceptions = flights.filter((flight) => flight.cancelled || flight.delayed || flight.status === "retimed");
-  const title = direction === "departures" ? "出港" : "进港";
-  const auxTitle = direction === "departures" ? "进港" : "出港";
+  const peerName = peer === "all" ? "" : peerOptions.find((item) => item.value === peer)?.label.replace(` ${peer}`, "") ?? peer;
+  const peerFiltered = useMemo(
+    () => active.filter((flight) => peer === "all" || flight.counterpart === peer),
+    [active, peer],
+  );
+  const counts = useMemo(() => {
+    const byLabel: Record<string, number> = {};
+    for (const item of STATUS_FILTERS) byLabel[item.label] = 0;
+    for (const flight of peerFiltered) byLabel[flight.statusLabel] = (byLabel[flight.statusLabel] ?? 0) + 1;
+    return { total: peerFiltered.length, byLabel };
+  }, [peerFiltered]);
+  const flights = useMemo(
+    () => peerFiltered.filter((flight) => matchesStatusFilter(flight, status)),
+    [peerFiltered, status],
+  );
+  const delayedCount = counts.byLabel["延误"] ?? 0;
+  const cancelledCount = counts.byLabel["取消"] ?? 0;
+  const flowLabel = direction === "departures" ? "出发" : "到达";
+  const peerLabel = direction === "departures" ? "目的地" : "始发地";
+  const hardFailure = Boolean(board && board.error && departures.length + arrivals.length === 0 && !board.stale);
+  const showEmpty = Boolean(board && !hardFailure && flights.length === 0);
+  const fact = showEmpty
+    ? emptySelectionMessage({
+        airportName,
+        airport: airport.iata,
+        direction,
+        status,
+        peer,
+        peerName,
+      })
+    : board && !hardFailure
+      ? `列表随机场、方向和状态筛选变化，并按间隔刷新。时刻为当地时间（${zone}）。`
+      : "";
+
+  function chooseAirport(code: string) {
+    setAirportCode(code);
+    setPeer("all");
+  }
+
+  function chooseDirection(value: Direction) {
+    setDirection(value);
+    setPeer("all");
+  }
 
   return (
     <div className="board">
-      <div className="slave">
-        <header className="time-module">
-          <div>
-            <p className="clock tabular" suppressHydrationWarning>{clock.time}</p>
-            <p className="meta tabular" style={{ marginTop: 6 }} suppressHydrationWarning>
-              {clock.date} · {zone}
-            </p>
+      <header className="board-head module">
+        <div>
+          <h1 className="board-title">{airportName}（{airport.iata}）出发/到达看板</h1>
+          <p className="meta" style={{ marginTop: 8 }}>
+            {airport.province} · 剩余航班 · 仅主航班
+          </p>
+        </div>
+        <div>
+          <p className="clock tabular" suppressHydrationWarning>{clock.time}</p>
+          <p className="meta tabular" style={{ marginTop: 6 }} suppressHydrationWarning>
+            {clock.date} · {zone}
+          </p>
+        </div>
+        <div className="controls">
+          <Segment
+            label="主题"
+            value={theme}
+            onChange={setTheme}
+            options={[
+              { value: "dark", label: "深色" },
+              { value: "light", label: "浅色" },
+            ]}
+          />
+          <Segment
+            label="观看距离"
+            value={distance}
+            onChange={setDistance}
+            className="distance-toggle"
+            options={[
+              { value: "near", label: "近距离" },
+              { value: "wall", label: "3–5 米" },
+              { value: "far", label: "5–8 米" },
+            ]}
+          />
+        </div>
+      </header>
+
+      <section className="module filter-module" aria-label="筛选">
+        <h2 className="section-label">筛选</h2>
+        <div className="filters">
+          <div className="filter-field">
+            <span className="meta">机场</span>
+            <AirportSelect airport={airport} onChange={chooseAirport} />
           </div>
-          <div style={{ display: "grid", gap: 8, justifyItems: "start" }}>
-            <h1 className="sr-only">机场看板</h1>
-            <AirportSelect airport={airport} onChange={setAirportCode} />
-            <p className="meta">{airport.province} · 剩余航班 · 仅主航班</p>
-          </div>
-          <div className="controls">
+          <div className="filter-field">
+            <span className="meta">进出</span>
             <Segment
-              label="进出港"
+              label="出发或到达"
               value={direction}
-              onChange={setDirection}
+              onChange={chooseDirection}
               options={[
-                { value: "departures", label: "出港" },
-                { value: "arrivals", label: "进港" },
+                { value: "departures", label: "出发", count: departures.length },
+                { value: "arrivals", label: "到达", count: arrivals.length },
               ]}
             />
+          </div>
+          <div className="filter-field">
+            <span className="meta">状态</span>
             <Segment
               label="状态"
               value={status}
               onChange={setStatus}
-              options={[
-                { value: "all", label: "全部" },
-                { value: "delayed", label: "延误" },
-                { value: "cancelled", label: "取消" },
-              ]}
-            />
-            <label className="select-trigger">
-              <span className="meta">{direction === "departures" ? "到达" : "出发"}</span>
-              <select
-                aria-label={direction === "departures" ? "按到达机场筛选" : "按出发机场筛选"}
-                value={peers.some(([code]) => code === peer) ? peer : "all"}
-                onChange={(event) => setPeer(event.target.value)}
-                style={{ background: "transparent", border: 0, color: "inherit", minHeight: 44 }}
-              >
-                <option value="all">全部</option>
-                {peers.map(([code, name]) => (
-                  <option key={code} value={code}>
-                    {name} {code}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Segment
-              label="主题"
-              value={theme}
-              onChange={setTheme}
-              options={[
-                { value: "dark", label: "深色" },
-                { value: "light", label: "浅色" },
-              ]}
-            />
-            <Segment
-              label="观看距离"
-              value={distance}
-              onChange={setDistance}
-              className="distance-toggle"
-              options={[
-                { value: "near", label: "近距离" },
-                { value: "wall", label: "3–5 米" },
-                { value: "far", label: "5–8 米" },
-              ]}
+              className="status-segment"
+              options={STATUS_FILTERS.map((item) => ({
+                value: item.value,
+                label: item.label,
+                count: item.value === "all" ? counts.total : counts.byLabel[item.label] ?? 0,
+              }))}
             />
           </div>
-        </header>
-
-        {exceptions.length > 0 ? (
-          <div className="exception" role="status">
-            {exceptions.slice(0, 4).map((flight) => (
-              <span key={flight.id} className="exception-item" data-status={flight.status}>
-                <StatusMark status={flight.status} />
-                <span>{flight.statusLabel}</span>
-                <span className="tabular">{flight.flight}</span>
-                <RouteCode from={flight.origin} to={flight.destination} />
-              </span>
-            ))}
-            {exceptions.length > 4 ? <span className="meta">另有 {exceptions.length - 4} 班</span> : null}
+          <div className="filter-field">
+            <span className="meta">{peerLabel}</span>
+            <PeerSelect label={peerLabel} value={peerOptions.some((item) => item.value === peer) ? peer : "all"} options={peerOptions} onChange={setPeer} />
           </div>
-        ) : null}
-
-        <div className="aux-slave">
-          <AuxList title={auxTitle} flights={auxFlights} direction={otherDirection} />
         </div>
-        <p className="updated tabular">
-          {board ? `上次更新 ${formatStamp(board.fetchedAt, board.offsetSeconds)} ${board.zoneLabel}` : "正在获取航班"}
-          {board?.partial ? " · 后续班次未取全" : ""}
-          {board?.stale && board.error ? ` · ${board.error}` : ""}
-        </p>
-      </div>
+      </section>
 
-      <div className="hinge" aria-hidden="true" />
+      {fact ? <p className="fact" role="status">{fact}</p> : null}
+      {board?.stale && board.error ? <p className="fact">{board.error}</p> : null}
 
-      <main className="master table-module" style={{ padding: "18px 8px 8px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "0 12px 12px" }}>
-          <h2 style={{ fontSize: "var(--title)", fontWeight: 500 }}>{title}</h2>
-          <p className="meta tabular">{loading && !board ? "读取中" : `${flights.length} 班`}</p>
+      {flights.length > 0 ? (
+        <div className="metrics">
+          <Metric value={String(flights.length)} label="当前航班" detail={flowLabel} />
+          <Metric value={String(direction === "departures" ? departures.length : arrivals.length)} label={direction === "departures" ? "剩余出发" : "剩余到达"} />
+          <Metric value={String(delayedCount)} label="延误" tone={delayedCount > 0 ? "warning" : undefined} />
+          <Metric value={String(cancelledCount)} label="取消" tone={cancelledCount > 0 ? "danger" : undefined} />
+        </div>
+      ) : null}
+
+      <main className="module table-module" hidden={showEmpty}>
+        <div className="section-row">
+          <h2 className="section-label">航班动态</h2>
+          <p className="meta tabular">{loading && !board ? "读取中" : flights.length > 0 ? `${flights.length} 班` : ""}</p>
         </div>
         {loading && !board ? <Skeleton /> : null}
         {!board && failed ? (
@@ -294,26 +330,48 @@ export function BoardApp() {
             暂时拿不到航班数据，不会编造班次。{failed}
           </div>
         ) : null}
-        {board && !board.stale && board.error && board.departures.length + board.arrivals.length === 0 ? (
-          <div className="error-panel" role="alert">{board.error}</div>
-        ) : null}
-        {board && flights.length === 0 && !board.error ? (
-          <p className="empty">这个筛选下没有剩余航班。</p>
-        ) : null}
+        {hardFailure ? <div className="error-panel" role="alert">{board?.error}</div> : null}
         {flights.length > 0 ? (
           <>
-            <FlightTable flights={flights} direction={direction} flashing={flashing} />
-            <FlightCards flights={flights} direction={direction} />
+            <FlightTable flights={flights} direction={direction} airport={airport.iata} flashing={flashing} />
+            <FlightCards flights={flights} direction={direction} airport={airport.iata} />
           </>
         ) : null}
-        <p className="note" style={{ padding: "14px 12px 10px" }}>
-          {standLabel(direction)}只在来源写明时显示。代码共享航班不列出。延误指预计或实际比计划晚 15 分钟及以上。
-        </p>
       </main>
 
-      <div className="aux-rail">
-        <AuxList title={auxTitle} flights={auxFlights} direction={otherDirection} />
-      </div>
+      <section className="notes">
+        <h2 className="section-label">数据说明</h2>
+        <p className="note">
+          时刻为机场当地时间（这些机场是 {zone}）。延误指预计或实际比计划晚 15 分钟及以上。状态按标签显示并筛选：准点 ●、登机 ▶、延误 ▲、取消 ×、调时 ◆、备降 ↪、未知 ·。调时不会因为晚点被算进延误。来源没有写明登机、调时或备降时，不会猜。
+        </p>
+        <p className="note">
+          只保留主航班。Avionio 把代码共享标成子行的，整行丢掉，也不会把共享航班号叠到主航班上。已经起飞的出发、已经到达的到达不放在剩余列表里。登机口和转盘只在来源明细写明时显示。
+        </p>
+        <p className="note tabular">
+          {board ? `上次更新 ${formatStamp(board.fetchedAt, board.offsetSeconds)} ${board.zoneLabel}` : "正在获取航班"}
+          {board?.partial ? " · 后续班次未取全" : ""}
+          {status !== "all" ? ` · 当前状态 ${statusFilterLabel(status)}` : ""}
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function Metric({
+  value,
+  label,
+  detail,
+  tone,
+}: {
+  value: string;
+  label: string;
+  detail?: string;
+  tone?: "warning" | "danger";
+}) {
+  return (
+    <div className="metric" data-tone={tone}>
+      <b className="tabular">{value}</b>
+      <span>{label}{detail ? ` · ${detail}` : ""}</span>
     </div>
   );
 }
@@ -327,7 +385,7 @@ function Segment<T extends string>({
 }: {
   label: string;
   value: T;
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; count?: number }[];
   onChange: (value: T) => void;
   className?: string;
 }) {
@@ -343,7 +401,8 @@ function Segment<T extends string>({
           className="segment-btn h-auto min-h-11 rounded-[8px] border-0 bg-transparent px-3.5 shadow-none hover:bg-transparent active:translate-y-0"
           onClick={() => onChange(option.value)}
         >
-          {option.label}
+          <span>{option.label}</span>
+          {option.count !== undefined ? <span className="segment-count tabular">{option.count}</span> : null}
         </Button>
       ))}
     </div>
