@@ -364,11 +364,15 @@ html:not(.dark) {
 }
 
 .route {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
+  display: inline;
   font-weight: 500;
   font-size: var(--route);
+  white-space: nowrap;
+}
+
+.card-route {
+  grid-column: 1 / -1;
+  min-width: 0;
 }
 
 .route-arrow {
@@ -495,7 +499,7 @@ html:not(.dark) {
 .flight-table {
   display: none;
   width: 100%;
-  min-width: 920px;
+  min-width: 1040px;
   border-collapse: collapse;
   table-layout: fixed;
 }

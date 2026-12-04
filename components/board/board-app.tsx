@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AirportSelect, PeerSelect } from "@/components/board/airport-select";
 import { FlightCards, FlightTable } from "@/components/board/flight-views";
 import { Button } from "@/components/ui/button";
-import { AIRPORTS, DEFAULT_AIRPORT, findAirport, shortAirportName } from "@/lib/airports";
+import { AIRPORTS, airportOptionLabel, airportProseLabel, DEFAULT_AIRPORT, findAirport } from "@/lib/airports";
 import { withBasePath } from "@/lib/base-path";
 import { emptySelectionMessage } from "@/lib/board-copy";
 import { STATUS_FILTERS, matchesStatusFilter, statusFilterLabel } from "@/lib/flights";
@@ -147,7 +147,6 @@ export function BoardApp() {
   }, [ready, airportCode]);
 
   const airport = findAirport(airportCode) ?? AIRPORTS.find((item) => item.iata === DEFAULT_AIRPORT)!;
-  const airportName = shortAirportName(airport);
   const offsetSeconds = board?.offsetSeconds ?? 28800;
   const zone = board?.zoneLabel ?? "GMT+8";
   const clock = useMemo(() => formatClock(now, offsetSeconds), [now, offsetSeconds]);
@@ -159,22 +158,20 @@ export function BoardApp() {
   );
 
   const peerOptions = useMemo(() => {
-    const seen = new Map<string, string>();
+    const codes = new Set<string>();
     for (const item of AIRPORTS) {
-      if (item.iata === airport.iata) continue;
-      seen.set(item.iata, shortAirportName(item));
+      if (item.iata !== airport.iata) codes.add(item.iata);
     }
     for (const flight of active) {
-      if (flight.counterpart === airport.iata) continue;
-      if (!seen.has(flight.counterpart)) seen.set(flight.counterpart, flight.counterpartName);
+      if (flight.counterpart && flight.counterpart !== airport.iata) codes.add(flight.counterpart);
     }
-    const items = [...seen.entries()]
-      .sort((a, b) => a[1].localeCompare(b[1], "zh-Hans") || a[0].localeCompare(b[0]))
-      .map(([code, name]) => ({
+    const items = [...codes]
+      .map((code) => ({
         value: code,
-        label: `${name} ${code}`,
-        keywords: `${name} ${code}`,
-      }));
+        label: airportOptionLabel(code),
+        keywords: airportOptionLabel(code),
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label, "zh-Hans") || a.value.localeCompare(b.value));
     return [{ value: "all", label: "全部", keywords: "全部 all" }, ...items];
   }, [active, airport.iata]);
 
@@ -184,7 +181,6 @@ export function BoardApp() {
     setPeer("all");
   }, [board, peer, active]);
 
-  const peerName = peer === "all" ? "" : peerOptions.find((item) => item.value === peer)?.label.replace(` ${peer}`, "") ?? peer;
   const peerFiltered = useMemo(
     () => active.filter((flight) => peer === "all" || flight.counterpart === peer),
     [active, peer],
@@ -207,12 +203,10 @@ export function BoardApp() {
   const showEmpty = Boolean(board && !hardFailure && flights.length === 0);
   const fact = showEmpty
     ? emptySelectionMessage({
-        airportName,
         airport: airport.iata,
         direction,
         status,
         peer,
-        peerName,
       })
     : board && !hardFailure
       ? `列表随机场、方向和状态筛选变化，并按间隔刷新。时刻为当地时间（${zone}）。`
@@ -232,7 +226,7 @@ export function BoardApp() {
     <div className="board">
       <header className="board-head module">
         <div>
-          <h1 className="board-title">{airportName}（{airport.iata}）出发/到达看板</h1>
+          <h1 className="board-title">{airportProseLabel(airport.iata)}出发/到达看板</h1>
           <p className="meta" style={{ marginTop: 8 }}>
             {airport.province} · 剩余航班 · 仅主航班
           </p>
@@ -333,8 +327,8 @@ export function BoardApp() {
         {hardFailure ? <div className="error-panel" role="alert">{board?.error}</div> : null}
         {flights.length > 0 ? (
           <>
-            <FlightTable flights={flights} direction={direction} airport={airport.iata} flashing={flashing} />
-            <FlightCards flights={flights} direction={direction} airport={airport.iata} />
+            <FlightTable flights={flights} direction={direction} flashing={flashing} />
+            <FlightCards flights={flights} direction={direction} />
           </>
         ) : null}
       </main>

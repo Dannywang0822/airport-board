@@ -37,12 +37,10 @@ function Estimate({ flight }: { flight: Flight }) {
 export function FlightTable({
   flights,
   direction,
-  airport,
   flashing,
 }: {
   flights: Flight[];
   direction: Direction;
-  airport: string;
   flashing: Set<string>;
 }) {
   const gate = standLabel(direction);
@@ -50,13 +48,13 @@ export function FlightTable({
     <div className="table-scroll">
       <table className="flight-table">
         <colgroup>
-          <col style={{ width: "11%" }} />
-          <col style={{ width: "16%" }} />
-          <col style={{ width: "22%" }} />
-          <col style={{ width: "8%" }} />
-          <col style={{ width: "9%" }} />
-          <col style={{ width: "12%" }} />
+          <col style={{ width: "10%" }} />
           <col style={{ width: "13%" }} />
+          <col style={{ width: "30%" }} />
+          <col style={{ width: "7%" }} />
+          <col style={{ width: "8%" }} />
+          <col style={{ width: "11%" }} />
+          <col style={{ width: "12%" }} />
           <col style={{ width: "9%" }} />
         </colgroup>
         <thead>
@@ -79,12 +77,7 @@ export function FlightTable({
               </td>
               <td>{dash(flight.airline)}</td>
               <td>
-                <RouteText
-                  airport={airport}
-                  counterpart={flight.counterpart}
-                  counterpartName={flight.counterpartName}
-                  direction={direction}
-                />
+                <RouteText origin={flight.origin} destination={flight.destination} />
               </td>
               <td className="tabular">{dash(flight.terminal)}</td>
               <td className="gate-cell tabular">{standValue(flight, direction)}</td>
@@ -111,11 +104,9 @@ export function FlightTable({
 export function FlightCards({
   flights,
   direction,
-  airport,
 }: {
   flights: Flight[];
   direction: Direction;
-  airport: string;
 }) {
   const gate = standLabel(direction);
   return (
@@ -128,12 +119,9 @@ export function FlightCards({
             {flight.statusLabel}
           </span>
           <div className="secondary" style={{ gridColumn: "1 / -1" }}>{dash(flight.airline)}</div>
-          <RouteText
-            airport={airport}
-            counterpart={flight.counterpart}
-            counterpartName={flight.counterpartName}
-            direction={direction}
-          />
+          <div className="card-route">
+            <RouteText origin={flight.origin} destination={flight.destination} />
+          </div>
           <span className="gate-cell tabular">
             {gate} {standValue(flight, direction)}
           </span>

@@ -1,3 +1,4 @@
+import { airportRouteLine } from "@/lib/airports";
 import type { BoardStatus } from "@/lib/types";
 
 const MARK: Record<BoardStatus, string> = {
@@ -18,22 +19,8 @@ export function StatusMark({ status }: { status: BoardStatus }) {
   );
 }
 
-export function RouteText({
-  airport,
-  counterpart,
-  counterpartName,
-  direction,
-}: {
-  airport: string;
-  counterpart: string;
-  counterpartName: string;
-  direction: "departures" | "arrivals";
-}) {
-  const line =
-    direction === "departures"
-      ? `${airport} → ${counterpart} ${counterpartName}`
-      : `${counterpart} → ${airport} ${counterpartName}`;
-  return <span className="route tabular">{line}</span>;
+export function RouteText({ origin, destination }: { origin: string; destination: string }) {
+  return <span className="route tabular">{airportRouteLine(origin, destination)}</span>;
 }
 
 export function TimeValue({ clock, zone }: { clock: string | null; zone: string }) {

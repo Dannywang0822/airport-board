@@ -75,7 +75,7 @@ export function AirportSelect({
 }) {
   const [open, setOpen] = useState(false);
   const options = useMemo(
-    () => [...AIRPORTS].sort((a, b) => a.name.localeCompare(b.name, "zh-CN")),
+    () => [...AIRPORTS].sort((a, b) => shortAirportName(a).localeCompare(shortAirportName(b), "zh-CN") || a.iata.localeCompare(b.iata)),
     [],
   );
 
@@ -90,8 +90,8 @@ export function AirportSelect({
           />
         }
       >
-        <span>{airport.name}</span>
-        <span className="tabular secondary">{airport.iata}</span>
+        <span>{shortAirportName(airport)}</span>
+        <span className="tabular">{airport.iata}</span>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[min(440px,calc(100vw-32px))] p-1 shadow-none">
         <Command>
@@ -108,9 +108,8 @@ export function AirportSelect({
                 }}
                 className="min-h-11 rounded-[8px]"
               >
-                <span className="min-w-0 flex-1 truncate">{item.name}</span>
-                <span className="tabular secondary">{item.iata}</span>
-                <span className="meta w-12 text-right">{item.province}</span>
+                <span className="min-w-0 flex-1 truncate">{shortAirportName(item)}</span>
+                <span className="tabular">{item.iata}</span>
               </CommandItem>
             ))}
           </CommandList>

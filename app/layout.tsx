@@ -23,7 +23,7 @@ const themeScript = `(function(){try{var t=localStorage.getItem("board-theme");v
 
 export const metadata: Metadata = {
   title: "机场看板",
-  description: "中国内地民用运输机场及香港、澳门的出发与到达看板。默认郑州新郑，时刻为当地时间。",
+  description: "中国内地民用运输机场及香港（HKG）、澳门（MFM）的出发与到达看板。默认郑州新郑（CGO），时刻为当地时间。",
 };
 
 export const viewport: Viewport = {

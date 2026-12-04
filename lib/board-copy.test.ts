@@ -56,35 +56,47 @@ test("retimed flights are labeled 调时 and stay out of the delay filter", () =
 test("an empty status selection is one factual line", () => {
   assert.equal(
     emptySelectionMessage({
-      airportName: "郑州新郑",
       airport: "CGO",
       direction: "departures",
       status: "retimed",
       peer: "all",
-      peerName: "",
     }),
-    "当前没有状态为「调时」的剩余出发航班。",
+    "郑州新郑（CGO）当前没有状态为「调时」的剩余出发航班。",
   );
   assert.equal(
     emptySelectionMessage({
-      airportName: "郑州新郑",
       airport: "CGO",
       direction: "arrivals",
       status: "all",
       peer: "SHA",
-      peerName: "上海虹桥",
     }),
     "郑州新郑（CGO）当前没有剩余来自上海虹桥（SHA）的航班。",
   );
   assert.match(
     emptySelectionMessage({
-      airportName: "郑州新郑",
       airport: "CGO",
       direction: "departures",
       status: "boarding",
       peer: "CAN",
-      peerName: "广州白云",
     }),
-    /前往广州白云（CAN）的剩余航班里，没有状态为「登机」的记录。/,
+    /郑州新郑（CGO）前往广州白云（CAN）的剩余航班里，没有状态为「登机」的记录。/,
+  );
+  assert.equal(
+    emptySelectionMessage({
+      airport: "CGO",
+      direction: "departures",
+      status: "all",
+      peer: "MXP",
+    }),
+    "郑州新郑（CGO）当前没有剩余前往米兰马尔彭萨（MXP）的航班。",
+  );
+  assert.equal(
+    emptySelectionMessage({
+      airport: "CGO",
+      direction: "departures",
+      status: "all",
+      peer: "ZZZ",
+    }),
+    "郑州新郑（CGO）当前没有剩余前往ZZZ的航班。",
   );
 });
