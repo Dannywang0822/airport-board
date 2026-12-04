@@ -1,0 +1,10 @@
+# 示例：把 flights.dannywang.cloud 反代到本机看板。
+# DNS 还没指向这台机器时不要启用这段。证书用 Caddy 自动申请。
+#
+# 安装后把文件放到 /etc/caddy/Caddyfile，然后：
+#   sudo systemctl reload caddy
+
+flights.dannywang.cloud {
+	encode gzip
+	reverse_proxy 127.0.0.1:8787
+}

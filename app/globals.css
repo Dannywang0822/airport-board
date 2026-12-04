@@ -1,0 +1,656 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "PingFang SC", "Source Han Sans SC", "Noto Sans SC", Inter, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: 8px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 16px;
+}
+
+@font-face {
+  font-family: "Noto Sans SC";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/noto-sans-sc-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Sans SC";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/noto-sans-sc-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Sans SC";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/noto-sans-sc-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/inter-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/inter-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/inter-600.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: dark;
+  --canvas: #0b0b0d;
+  --surface: #161618;
+  --elevated: #1e1e21;
+  --divider: #2c2c30;
+  --text: #f5f5f7;
+  --secondary: #a1a1a6;
+  --tertiary: #8e8e93;
+  --accent: #5eb0ff;
+  --on-accent: #0b0b0d;
+  --ontime: #a1a1a6;
+  --ontime-dot: #6bb8a8;
+  --boarding: #5eb0ff;
+  --delayed: #e8b44c;
+  --cancelled: #ee8a8a;
+  --retimed: #b3a8e6;
+  --background: var(--canvas);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--elevated);
+  --popover-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: var(--on-accent);
+  --secondary-color: var(--elevated);
+  --muted: var(--elevated);
+  --muted-foreground: var(--secondary);
+  --accent-foreground: var(--text);
+  --destructive: var(--cancelled);
+  --border: var(--divider);
+  --input: var(--divider);
+  --ring: var(--accent);
+  --clock: 44px;
+  --title: 18px;
+  --flight: 18px;
+  --route: 16px;
+  --time: 16px;
+  --gate: 18px;
+  --status: 16px;
+  --meta: 14px;
+  --row: 60px;
+  --gap: 14px;
+  --pad: 16px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 200ms;
+}
+
+html:not(.dark) {
+  color-scheme: light;
+  --canvas: #f5f5f7;
+  --surface: #ffffff;
+  --elevated: #eeeeef;
+  --divider: #d2d2d7;
+  --text: #1d1d1f;
+  --secondary: #6e6e73;
+  --tertiary: #8e8e93;
+  --accent: #0a4fb8;
+  --on-accent: #ffffff;
+  --ontime: #4f4f54;
+  --ontime-dot: #1f7a62;
+  --boarding: #0a4fb8;
+  --delayed: #7a4e00;
+  --cancelled: #a31b1b;
+  --retimed: #5a4496;
+}
+
+@media (min-width: 600px) and (max-width: 839px) {
+  :root {
+    --clock: 30px;
+    --title: 17px;
+    --flight: 17px;
+    --route: 16px;
+    --time: 16px;
+    --gate: 17px;
+    --status: 15px;
+    --meta: 13px;
+    --row: 52px;
+    --gap: 16px;
+    --pad: 16px;
+  }
+}
+
+@media (min-width: 840px) and (max-width: 1279px) {
+  :root {
+    --clock: 52px;
+    --title: 20px;
+    --flight: 20px;
+    --route: 17px;
+    --time: 17px;
+    --gate: 20px;
+    --status: 17px;
+    --meta: 14px;
+    --row: 56px;
+    --gap: 20px;
+    --pad: 24px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --clock: 64px;
+    --title: 20px;
+    --flight: 22px;
+    --route: 18px;
+    --time: 18px;
+    --gate: 22px;
+    --status: 16px;
+    --meta: 14px;
+    --row: 52px;
+    --gap: 22px;
+    --pad: 28px;
+  }
+}
+
+@media (min-width: 1920px) {
+  html[data-distance="wall"] {
+    --clock: 108px;
+    --title: 26px;
+    --flight: 36px;
+    --route: 30px;
+    --time: 28px;
+    --gate: 32px;
+    --status: 24px;
+    --meta: 18px;
+    --row: 64px;
+    --gap: 24px;
+    --pad: 48px;
+  }
+
+  html[data-distance="far"] {
+    --clock: 160px;
+    --title: 34px;
+    --flight: 48px;
+    --route: 40px;
+    --time: 36px;
+    --gate: 40px;
+    --status: 30px;
+    --meta: 22px;
+    --row: 80px;
+    --gap: 24px;
+    --pad: 64px;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--divider);
+  }
+
+  html,
+  body {
+    background: var(--canvas);
+    color: var(--text);
+    font-family: "PingFang SC", "Source Han Sans SC", "Noto Sans SC", Inter, sans-serif;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  button,
+  a,
+  input {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.tabular {
+  font-family: Inter, "SF Pro Text", "PingFang SC", "Noto Sans SC", sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+.board {
+  min-height: 100dvh;
+  padding: max(var(--pad), env(safe-area-inset-top)) max(var(--pad), env(safe-area-inset-right))
+    max(var(--pad), env(safe-area-inset-bottom)) max(var(--pad), env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "slave"
+    "master";
+  gap: var(--gap);
+  align-items: start;
+}
+
+.slave { grid-area: slave; display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+.master { grid-area: master; min-width: 0; }
+
+.module {
+  background: var(--surface);
+  border-radius: 16px;
+  min-width: 0;
+}
+
+.time-module,
+.table-module,
+.aux-module,
+.exception {
+  background: var(--surface);
+  border-radius: 16px;
+}
+
+.clock {
+  font-family: Inter, "SF Pro Text", "PingFang SC", sans-serif;
+  font-weight: 500;
+  font-size: var(--clock);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.meta {
+  color: var(--tertiary);
+  font-size: var(--meta);
+  font-weight: 400;
+}
+
+.secondary {
+  color: var(--secondary);
+}
+
+.column-label {
+  color: var(--tertiary);
+  font-size: var(--meta);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+
+.flight-no {
+  font-weight: 600;
+  font-size: var(--flight);
+}
+
+.flight-no.is-cancelled {
+  text-decoration: line-through;
+}
+
+.route {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-weight: 500;
+  font-size: var(--route);
+}
+
+.route-arrow {
+  width: 0.9em;
+  height: 0.9em;
+  color: var(--secondary);
+}
+
+.time-cell {
+  font-weight: 500;
+  font-size: var(--time);
+}
+
+.time-cell .zone,
+.card-times .zone {
+  margin-left: 0.35em;
+  color: var(--tertiary);
+  font-weight: 400;
+  font-size: 0.82em;
+}
+
+.gate-cell {
+  font-weight: 600;
+  font-size: var(--gate);
+}
+
+.status-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-weight: 500;
+  font-size: var(--status);
+  white-space: nowrap;
+}
+
+.status-mark {
+  width: 0.85em;
+  height: 0.85em;
+  flex: none;
+}
+
+[data-status="ontime"] { color: var(--ontime); }
+[data-status="boarding"] { color: var(--boarding); }
+[data-status="delayed"] { color: var(--delayed); }
+[data-status="cancelled"] { color: var(--cancelled); }
+[data-status="retimed"] { color: var(--retimed); }
+[data-status="diverted"] { color: var(--delayed); }
+[data-status="unknown"] { color: var(--tertiary); }
+
+.segment {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--elevated);
+}
+
+.segment-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--secondary);
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.segment-btn[aria-checked="true"] {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.airport-trigger,
+.select-trigger {
+  min-height: 44px;
+  border-radius: 8px;
+  background: var(--elevated);
+  color: var(--text);
+  border: 1px solid transparent;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  flex: none;
+  white-space: nowrap;
+}
+
+.select-trigger select {
+  max-width: 11rem;
+  text-overflow: ellipsis;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.flight-table {
+  display: none;
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.flight-table th {
+  text-align: left;
+  font-weight: 400;
+  padding: 0 12px 10px;
+}
+
+.flight-table td {
+  height: var(--row);
+  padding: 0 12px;
+  border-top: 1px solid var(--divider);
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.flight-table tr.flash td {
+  background: var(--elevated);
+  animation: row-flash 400ms var(--ease) 1;
+}
+
+.flight-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.flight-card {
+  min-height: 80px;
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+}
+
+.flight-card + .flight-card {
+  border-top: 1px solid var(--divider);
+  border-radius: 0;
+  background: transparent;
+  padding-top: 14px;
+}
+
+.card-times {
+  grid-column: 1 / -1;
+  color: var(--secondary);
+  font-size: var(--time);
+}
+
+.exception {
+  background: var(--elevated);
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  animation: bar-in 320ms var(--ease);
+}
+
+.exception-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--status);
+  font-weight: 500;
+  min-height: 32px;
+}
+
+.aux-slave,
+.aux-rail,
+.distance-toggle {
+  display: none;
+}
+
+.hinge {
+  display: none;
+}
+
+.updated {
+  color: var(--tertiary);
+  font-size: var(--meta);
+}
+
+.empty,
+.error-panel {
+  padding: 28px 8px;
+  color: var(--secondary);
+  font-size: var(--title);
+}
+
+.skeleton-row {
+  height: var(--row);
+  border-top: 1px solid var(--divider);
+}
+
+.note {
+  color: var(--tertiary);
+  font-size: var(--meta);
+  line-height: 1.5;
+}
+
+@keyframes bar-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes row-flash {
+  from { background: var(--elevated); }
+  to { background: transparent; }
+}
+
+.time-module {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
+}
+
+@media (max-width: 1279px) {
+  .airline { display: none; }
+  .flight-table th,
+  .flight-table td { padding-left: 6px; padding-right: 6px; }
+  .time-cell {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.15;
+  }
+  .time-cell .zone { margin-left: 0; }
+}
+
+@media (min-width: 600px) and (max-width: 839px) {
+  .time-module {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "clock airport"
+      "controls controls";
+    align-items: center;
+    gap: 8px 16px;
+    padding: 10px 14px;
+  }
+  .time-module > :nth-child(1) { grid-area: clock; }
+  .time-module > :nth-child(2) { grid-area: airport; min-width: 0; }
+  .time-module > :nth-child(3) { grid-area: controls; }
+  .controls {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 2px;
+  }
+}
+
+@media (min-width: 600px) {
+  .flight-cards { display: none; }
+  .flight-table { display: table; }
+  .time-module {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .board {
+    padding-left: max(var(--pad), calc(env(safe-area-inset-left) + 8px));
+    padding-right: max(var(--pad), calc(env(safe-area-inset-right) + 8px));
+  }
+}
+
+@media (min-width: 840px) and (max-width: 1279px) {
+  .board {
+    grid-template-columns: minmax(220px, 280px) 40px minmax(0, 1fr);
+    grid-template-areas: "slave hinge master";
+  }
+
+  .hinge { display: block; grid-area: hinge; min-height: 100%; }
+  .time-module { flex-direction: column; align-items: flex-start; }
+  .aux-slave { display: block; }
+}
+
+@media (min-width: 1440px) and (max-width: 2199px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+    grid-template-areas:
+      "slave slave"
+      "master aux";
+  }
+
+  .aux-rail { display: block; grid-area: aux; }
+}
+
+@media (min-width: 2200px), ((min-aspect-ratio: 21/9) and (min-width: 1600px)) {
+  .board {
+    grid-template-columns: minmax(280px, 0.72fr) minmax(0, 1.7fr) minmax(280px, 0.82fr);
+    grid-template-areas: "slave master aux";
+    padding-inline: max(64px, var(--pad));
+  }
+
+  .aux-rail { display: block; grid-area: aux; }
+  .hinge, .aux-slave { display: none; }
+  .time-module { flex-direction: column; align-items: flex-start; }
+}
+
+@media (min-width: 1920px) {
+  .distance-toggle { display: inline-flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exception,
+  .flight-table tr.flash td,
+  .segment-btn {
+    animation: none;
+    transition: none;
+  }
+}

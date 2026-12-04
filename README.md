@@ -1,3 +1,84 @@
-# New repo
+# 机场看板
 
-This repo was created by a Cursor cloud agent.
+郑州新郑国际机场（CGO）默认的出港 / 进港看板，也可切换到中国内地有 IATA 代码的民用运输机场，以及香港（HKG）和澳门（MFM）。界面是简体中文，深色为默认。时刻用机场当地时间，并标出时区（这些机场都是 GMT+8）。
+
+只显示主航班。数据源把代码共享标成子行的，整行丢掉，也不会把共享航班号叠到主航班上。延误指预计或实际比计划晚 15 分钟及以上。没有拿到的登机口、转盘、时刻或状态保持空白或「—」，不编造。
+
+## 本地运行
+
+需要 Node.js 22。
+
+```bash
+npm install
+npm test
+npm run dev -- --port 43123
+```
+
+打开 [http://127.0.0.1:43123](http://127.0.0.1:43123)。第一次拉取当天剩余班次要几秒到十几秒，之后 75 秒内的请求走内存缓存。
+
+## Docker（腾讯云 Lighthouse，Ubuntu 24.04）
+
+```bash
+docker compose up -d --build
+```
+
+看板监听 `8787`。健康检查：`http://127.0.0.1:8787/api/health`。
+
+## 环境变量
+
+都不需要密钥。
+
+| 变量 | 默认 | 说明 |
+| --- | --- | --- |
+| `PORT` | `8787`（容器内） | 监听端口 |
+| `BOARD_REFRESH_SECONDS` | `75` | 同一机场多久才再请求上游，最低 45 秒 |
+| `BOARD_PAGE_LIMIT` | `12` | 每个方向最多再向后翻多少页 |
+| `BOARD_DETAIL_LIMIT` | `20` | 每次刷新最多补多少条登机口 / 转盘 |
+| `BOARD_UPSTREAM_DELAY_MS` | `180` | 翻页之间的间隔 |
+| `UPSTREAM_BASE` | `https://www.avionio.com` | 时刻表站点，一般不用改 |
+
+浏览器大约每 30 秒问一次本服务。页面在后台时改为约 90 秒。上游压力由上面的缓存和间隔挡住，不由每个打开的屏幕各自打到数据源。
+
+## dannywang.cloud
+
+建议用子域名，而不是把整站根路径让给看板：
+
+`https://flights.dannywang.cloud`
+
+DNS 还没指向这台机器时，先不要对外打开 80/443。记录指过去之后，在 Lighthouse 上用 Caddy 或 Nginx 反代到 `127.0.0.1:8787`。示例在 `deploy/Caddyfile` 和 `deploy/nginx.conf`。Caddy 可以自己申请证书；Nginx 示例里的证书路径要换成你自己的。
+
+## 数据从哪来
+
+Flightradar24 的 `airport.json` 在这台环境里会被 Cloudflare 拦住（403），不适合无人值守地放在云服务器上定时抓。当前用的是 Avionio 的公开机场时刻表：
+
+- 出港 `https://www.avionio.com/en/airport/{iata}/departures`
+- 进港 `https://www.avionio.com/en/airport/{iata}/arrivals`
+
+主航班和代码共享用页面上的行类型区分：带 `tt-child`、并标了 “Codeshare flights” 的是共享航班，直接丢弃。计划时刻在时间列，预计 / 已起飞 / 已到达 / 取消写在状态列。登机口和行李转盘只在单班详情页里出现，而且只给计划时刻落在大约前 90 分钟到后 4 小时里的航班补全。
+
+机场名单来自民航局 2025 年吞吐量统计的公开整理（[planetgis.cn/learn/china-airport-codes](https://planetgis.cn/learn/china-airport-codes)），去掉没有三字码的条目，并补上：
+
+- XYI 三沙永兴
+- DEJ 铜仁德江
+- BFY 蚌埠滕湖
+- HKG 香港国际
+- MFM 澳门国际
+
+不含台湾机场。名单在 `data/airports.json`。
+
+## 局限
+
+- 不是民航局或机场官方接口，和航司 App 可能差几分钟。
+- 上游失败时，若内存里还有上一份成功结果，页面会标明仍是那次更新；若从来没成功过，只显示错误，不填假航班。
+- 已经起飞的出港、已经落地的进港不放在「剩余」里。取消、仍显示计划或预计的航班会留下。
+- 来源没有写明「登机」或「改签」时，不会猜。状态旁有形状记号和文字，不只靠颜色。
+- 1920px 及以上可以在「近距离 / 3–5 米 / 5–8 米」之间切换字号。更窄的宽度按近距离排，不套墙屏字号。默认深色。
+
+## 还要你自己做的发布
+
+这里不能替你创建 GitHub 仓库，也不能 SSH 到你的服务器或改 DNS。代码在当前项目里。你本地可以：
+
+1. 在 GitHub 新建空仓库，把这个项目推上去。
+2. 在自建 Gitea 上加一个镜像（Gitea 的仓库镜像，或你自己的 `git push`）。
+3. 在 Lighthouse 上拉下代码，执行 `docker compose up -d --build`。
+4. 把 `flights.dannywang.cloud` 指到那台机器，再启用 `deploy/` 里的 Caddy 或 Nginx 示例。

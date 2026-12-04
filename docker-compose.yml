@@ -1,0 +1,13 @@
+services:
+  board:
+    build: .
+    ports:
+      - "8787:8787"
+    environment:
+      PORT: "8787"
+      HOSTNAME: "0.0.0.0"
+      BOARD_REFRESH_SECONDS: "75"
+      BOARD_PAGE_LIMIT: "12"
+      BOARD_DETAIL_LIMIT: "20"
+      BOARD_UPSTREAM_DELAY_MS: "180"
+    restart: unless-stopped

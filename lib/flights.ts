@@ -1,0 +1,114 @@
+import type { TimetableRow } from "@/lib/avionio";
+import type { BoardStatus, Direction, Flight } from "@/lib/types";
+import {
+  isOperationalDelay,
+  resolveLocalDate,
+  toIso,
+  zoneLabel,
+} from "@/lib/time";
+
+const PRESENTATION: Record<BoardStatus, { statusLabel: string; mark: string }> = {
+  ontime: { statusLabel: "准点", mark: "●" },
+  boarding: { statusLabel: "登机", mark: "▶" },
+  delayed: { statusLabel: "延误", mark: "▲" },
+  cancelled: { statusLabel: "取消", mark: "×" },
+  retimed: { statusLabel: "改签", mark: "◆" },
+  diverted: { statusLabel: "备降", mark: "↪" },
+  unknown: { statusLabel: "未知", mark: "·" },
+};
+
+export function isCompleted(direction: Direction, kind: TimetableRow["kind"]): boolean {
+  if (direction === "departures") return kind === "departed";
+  return kind === "landed" || kind === "arrived";
+}
+
+export function presentStatus(
+  row: TimetableRow,
+  delayed: boolean,
+): { status: BoardStatus; statusLabel: string; mark: string; cancelled: boolean } {
+  if (row.kind === "cancelled") {
+    return { status: "cancelled", ...PRESENTATION.cancelled, cancelled: true };
+  }
+  if (row.kind === "retimed") {
+    return { status: "retimed", ...PRESENTATION.retimed, cancelled: false };
+  }
+  if (row.kind === "diverted") {
+    return { status: "diverted", ...PRESENTATION.diverted, cancelled: false };
+  }
+  if (row.kind === "boarding" && !delayed) {
+    return { status: "boarding", ...PRESENTATION.boarding, cancelled: false };
+  }
+  if (delayed || (row.kind === "delayed" && delayed)) {
+    return { status: "delayed", ...PRESENTATION.delayed, cancelled: false };
+  }
+  if (row.kind === "unknown" || row.kind === "other") {
+    return { status: "unknown", ...PRESENTATION.unknown, cancelled: false };
+  }
+  return { status: "ontime", ...PRESENTATION.ontime, cancelled: false };
+}
+
+export function rowsToFlights(input: {
+  rows: TimetableRow[];
+  direction: Direction;
+  airport: string;
+  boardDate: string | null;
+  offsetSeconds: number;
+  nameFor: (iata: string, city: string) => string;
+}): Flight[] {
+  const zone = zoneLabel(input.offsetSeconds);
+  const ranked = new Map<string, { flight: Flight; rank: number }>();
+
+  for (const row of input.rows) {
+    if (isCompleted(input.direction, row.kind)) continue;
+    const localDate = resolveLocalDate(row.dateText, input.boardDate);
+    const origin = input.direction === "departures" ? input.airport : row.counterpart;
+    const destination = input.direction === "departures" ? row.counterpart : input.airport;
+    const estimatedLabel =
+      row.kind === "estimated" || row.kind === "delayed" || row.kind === "boarding" || row.kind === "retimed"
+        ? row.statusClock
+        : null;
+    const actualLabel =
+      row.kind === "departed" || row.kind === "landed" || row.kind === "arrived" ? row.statusClock : null;
+    const delayed = isOperationalDelay(row.scheduledClock, estimatedLabel, actualLabel);
+    const presentation = presentStatus(row, delayed);
+    const scheduledAt = toIso(localDate, row.scheduledClock, input.offsetSeconds);
+    const flight: Flight = {
+      id: `${row.flight}|${scheduledAt}|${origin}|${destination}`,
+      flight: row.flight,
+      airline: row.airline,
+      origin,
+      destination,
+      counterpart: row.counterpart,
+      counterpartName: input.nameFor(row.counterpart, row.counterpartCity),
+      scheduledAt,
+      scheduledLabel: row.scheduledClock,
+      estimatedLabel,
+      actualLabel,
+      zoneLabel: zone,
+      gate: null,
+      belt: null,
+      terminal: null,
+      detailPath: row.detailPath,
+      status: presentation.status,
+      statusLabel: presentation.statusLabel,
+      mark: presentation.mark,
+      delayed,
+      cancelled: presentation.cancelled,
+    };
+    const rank = flightRank(row, estimatedLabel, actualLabel);
+    const current = ranked.get(flight.id);
+    if (!current || rank > current.rank) ranked.set(flight.id, { flight, rank });
+  }
+
+  return [...ranked.values()]
+    .map((item) => item.flight)
+    .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt) || a.flight.localeCompare(b.flight));
+}
+
+function flightRank(row: TimetableRow, estimated: string | null, actual: string | null): number {
+  if (actual) return 5;
+  if (row.kind === "cancelled") return 4;
+  if (estimated) return 3;
+  if (row.kind === "scheduled") return 1;
+  return 0;
+}

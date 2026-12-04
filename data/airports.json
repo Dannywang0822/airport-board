@@ -1,0 +1,2178 @@
+[
+  {
+    "iata": "WXN",
+    "icao": "ZUWX",
+    "name": "万州五桥机场",
+    "statName": "万州/五桥",
+    "province": "重庆",
+    "english": "Wanzhou Wuqiao Airport"
+  },
+  {
+    "iata": "SYX",
+    "icao": "ZJSY",
+    "name": "三亚凤凰国际机场",
+    "statName": "三亚/凤凰",
+    "province": "海南",
+    "english": "Sanya Phoenix International Airport"
+  },
+  {
+    "iata": "SQJ",
+    "icao": "ZSSM",
+    "name": "三明沙县机场",
+    "statName": "三明/沙县",
+    "province": "福建",
+    "english": "Sanming Shaxian Airport"
+  },
+  {
+    "iata": "XYI",
+    "icao": "ZJYX",
+    "name": "三沙永兴机场",
+    "statName": "三沙/永兴",
+    "province": "海南",
+    "english": "Sansha Yongxing Airport"
+  },
+  {
+    "iata": "PVG",
+    "icao": "ZSPD",
+    "name": "上海浦东国际机场",
+    "statName": "上海/浦东",
+    "province": "上海",
+    "english": "Shanghai Pudong International Airport"
+  },
+  {
+    "iata": "SHA",
+    "icao": "ZSSS",
+    "name": "上海虹桥国际机场",
+    "statName": "上海/虹桥",
+    "province": "上海",
+    "english": "Shanghai Hongqiao International Airport"
+  },
+  {
+    "iata": "SQD",
+    "icao": "ZSSR",
+    "name": "上饶三清山机场",
+    "statName": "上饶/三清山",
+    "province": "江西",
+    "english": "Shangrao Sanqingshan Airport"
+  },
+  {
+    "iata": "IQM",
+    "icao": "ZWCM",
+    "name": "且末玉都机场",
+    "statName": "且末/玉都",
+    "province": "新疆",
+    "english": "Qiemo Yudu Airport"
+  },
+  {
+    "iata": "DOY",
+    "icao": "ZSDY",
+    "name": "东营胜利机场",
+    "statName": "东营/胜利",
+    "province": "山东",
+    "english": "Dongying Shengli Airport"
+  },
+  {
+    "iata": "ZHY",
+    "icao": "ZLZW",
+    "name": "中卫沙坡头机场",
+    "statName": "中卫/沙坡头",
+    "province": "宁夏",
+    "english": "Zhongwei Shapotou Airport"
+  },
+  {
+    "iata": "LFQ",
+    "icao": "ZBLF",
+    "name": "临汾尧都机场",
+    "statName": "临汾/尧都",
+    "province": "山西",
+    "english": "Linfen Yaodu Airport"
+  },
+  {
+    "iata": "LYI",
+    "icao": "ZSLY",
+    "name": "临沂启阳机场",
+    "statName": "临沂/启阳",
+    "province": "山东",
+    "english": "Linyi Qiyang Airport"
+  },
+  {
+    "iata": "LNJ",
+    "icao": "ZPLC",
+    "name": "临沧博尚机场",
+    "statName": "临沧/博尚",
+    "province": "云南",
+    "english": "Lincang Boshang Airport"
+  },
+  {
+    "iata": "DDG",
+    "icao": "ZYDD",
+    "name": "丹东浪头国际机场",
+    "statName": "丹东/浪头",
+    "province": "辽宁",
+    "english": "Dandong Langtou International Airport"
+  },
+  {
+    "iata": "LIJ",
+    "icao": "ZSLI",
+    "name": "丽水机场",
+    "statName": "丽水",
+    "province": "浙江",
+    "english": "Lishui Airport"
+  },
+  {
+    "iata": "LJG",
+    "icao": "ZPLJ",
+    "name": "丽江三义国际机场",
+    "statName": "丽江/三义",
+    "province": "云南",
+    "english": "Lijiang Sanyi International Airport"
+  },
+  {
+    "iata": "YIW",
+    "icao": "ZSYW",
+    "name": "义乌机场",
+    "statName": "义乌",
+    "province": "浙江",
+    "english": "Yiwu Airport"
+  },
+  {
+    "iata": "UCB",
+    "icao": "ZBUC",
+    "name": "乌兰察布集宁机场",
+    "statName": "乌兰察布/集宁",
+    "province": "内蒙古",
+    "english": "Ulanqab Jining Airport"
+  },
+  {
+    "iata": "HLH",
+    "icao": "ZBUL",
+    "name": "乌兰浩特义勒力特机场",
+    "statName": "乌兰浩特/义勒力特",
+    "province": "内蒙古",
+    "english": "Ulanhot Yilelite Airport"
+  },
+  {
+    "iata": "WUA",
+    "icao": "ZBUH",
+    "name": "乌海机场",
+    "statName": "乌海",
+    "province": "内蒙古",
+    "english": "Wuhai Airport"
+  },
+  {
+    "iata": "URC",
+    "icao": "ZWWW",
+    "name": "乌鲁木齐天山国际机场",
+    "statName": "乌鲁木齐/天山",
+    "province": "新疆",
+    "english": "Ürümqi Tianshan International Airport"
+  },
+  {
+    "iata": "JZH",
+    "icao": "ZUJZ",
+    "name": "九寨黄龙机场",
+    "statName": "九寨/黄龙",
+    "province": "四川",
+    "english": "Jiuzhai Huanglong Airport"
+  },
+  {
+    "iata": "JIU",
+    "icao": "ZSJJ",
+    "name": "九江庐山机场",
+    "statName": "九江/庐山",
+    "province": "江西",
+    "english": "Jiujiang Lushan Airport"
+  },
+  {
+    "iata": "ERL",
+    "icao": "ZBER",
+    "name": "二连浩特赛乌素国际机场",
+    "statName": "二连浩特/赛乌素",
+    "province": "内蒙古",
+    "english": "Erenhot Saiwusu International Airport"
+  },
+  {
+    "iata": "YTW",
+    "icao": "ZWYT",
+    "name": "于田万方机场",
+    "statName": "于田/万方",
+    "province": "新疆",
+    "english": "Yutian Wanfang Airport"
+  },
+  {
+    "iata": "DTU",
+    "icao": "ZYDU",
+    "name": "五大连池德都机场",
+    "statName": "五大连池/德都",
+    "province": "黑龙江",
+    "english": "Wudalianchi Dedu Airport"
+  },
+  {
+    "iata": "BZJ",
+    "icao": "ZSBO",
+    "name": "亳州机场",
+    "statName": "亳州",
+    "province": "安徽",
+    "english": "Bozhou Airport (under construction)"
+  },
+  {
+    "iata": "LDS",
+    "icao": "ZYLD",
+    "name": "伊春林都机场",
+    "statName": "伊春/林都",
+    "province": "黑龙江",
+    "english": "Yichun Lindu Airport"
+  },
+  {
+    "iata": "YIN",
+    "icao": "ZWYN",
+    "name": "伊犁伊宁国际机场",
+    "statName": "伊犁/伊宁",
+    "province": "新疆",
+    "english": "Ili Yining International Airport"
+  },
+  {
+    "iata": "FUO",
+    "icao": "ZGFS",
+    "name": "佛山沙堤机场",
+    "statName": "佛山/沙堤",
+    "province": "广东",
+    "english": "Foshan Shadi Airport"
+  },
+  {
+    "iata": "JMU",
+    "icao": "ZYJM",
+    "name": "佳木斯松江国际机场",
+    "statName": "佳木斯/松江",
+    "province": "黑龙江",
+    "english": "Jiamusi Songjiang International Airport"
+  },
+  {
+    "iata": "BSD",
+    "icao": "ZPBS",
+    "name": "保山云瑞机场",
+    "statName": "保山/云瑞",
+    "province": "云南",
+    "english": "Baoshan Yunrui Airport"
+  },
+  {
+    "iata": "XAI",
+    "icao": "ZHXY",
+    "name": "信阳明港机场",
+    "statName": "信阳/明港",
+    "province": "河南",
+    "english": "Xinyang Minggang Airport"
+  },
+  {
+    "iata": "KRY",
+    "icao": "ZWKM",
+    "name": "克拉玛依古海机场",
+    "statName": "克拉玛依/古海",
+    "province": "新疆",
+    "english": "Karamay Airport"
+  },
+  {
+    "iata": "LPF",
+    "icao": "ZUPS",
+    "name": "六盘水月照机场",
+    "statName": "六盘水/月照",
+    "province": "贵州",
+    "english": "Liupanshui Yuezhao Airport"
+  },
+  {
+    "iata": "LHW",
+    "icao": "ZLLL",
+    "name": "兰州中川国际机场",
+    "statName": "兰州/中川",
+    "province": "甘肃",
+    "english": "Lanzhou Zhongchuan International Airport"
+  },
+  {
+    "iata": "ACX",
+    "icao": "ZUYI",
+    "name": "兴义万峰林机场",
+    "statName": "兴义/万峰林",
+    "province": "贵州",
+    "english": "Xingyi Wanfenglin Airport"
+  },
+  {
+    "iata": "KJH",
+    "icao": "ZUKJ",
+    "name": "凯里黄平机场",
+    "statName": "凯里/黄平",
+    "province": "贵州",
+    "english": "Kaili Huangping Airport"
+  },
+  {
+    "iata": "BAV",
+    "icao": "ZBOW",
+    "name": "包头东河国际机场",
+    "statName": "包头/东河",
+    "province": "内蒙古",
+    "english": "Baotou Donghe International Airport"
+  },
+  {
+    "iata": "PKX",
+    "icao": "ZBAD",
+    "name": "北京大兴国际机场",
+    "statName": "北京/大兴",
+    "province": "北京",
+    "english": "Beijing Daxing International Airport"
+  },
+  {
+    "iata": "PEK",
+    "icao": "ZBAA",
+    "name": "北京首都国际机场",
+    "statName": "北京/首都",
+    "province": "北京",
+    "english": "Beijing Capital International Airport"
+  },
+  {
+    "iata": "BHY",
+    "icao": "ZGBH",
+    "name": "北海福成机场",
+    "statName": "北海/福成",
+    "province": "广西",
+    "english": "Beihai Fucheng Airport"
+  },
+  {
+    "iata": "WDS",
+    "icao": "ZHSY",
+    "name": "十堰武当山机场",
+    "statName": "十堰/武当山",
+    "province": "湖北",
+    "english": "Shiyan Wudangshan Airport"
+  },
+  {
+    "iata": "NKG",
+    "icao": "ZSNJ",
+    "name": "南京禄口国际机场",
+    "statName": "南京/禄口",
+    "province": "江苏",
+    "english": "Nanjing Lukou International Airport"
+  },
+  {
+    "iata": "NAO",
+    "icao": "ZUNC",
+    "name": "南充高坪机场",
+    "statName": "南充/高坪",
+    "province": "四川",
+    "english": "Nanchong Gaoping Airport"
+  },
+  {
+    "iata": "NNG",
+    "icao": "ZGNN",
+    "name": "南宁吴圩国际机场",
+    "statName": "南宁/吴圩",
+    "province": "广西",
+    "english": "Nanning Wuxu International Airport"
+  },
+  {
+    "iata": "KHN",
+    "icao": "ZSCN",
+    "name": "南昌昌北国际机场",
+    "statName": "南昌/昌北",
+    "province": "江西",
+    "english": "Nanchang Changbei International Airport"
+  },
+  {
+    "iata": "NTG",
+    "icao": "ZSNT",
+    "name": "南通兴东国际机场",
+    "statName": "南通/兴东",
+    "province": "江苏",
+    "english": "Nantong Xingdong International Airport"
+  },
+  {
+    "iata": "NNY",
+    "icao": "ZHNY",
+    "name": "南阳姜营机场",
+    "statName": "南阳/姜营",
+    "province": "河南",
+    "english": "Nanyang Jiangying Airport"
+  },
+  {
+    "iata": "BPL",
+    "icao": "ZWBL",
+    "name": "博乐阿拉山口机场",
+    "statName": "博乐/阿拉山口",
+    "province": "新疆",
+    "english": "Bole Alashankou Airport"
+  },
+  {
+    "iata": "XMN",
+    "icao": "ZSAM",
+    "name": "厦门高崎国际机场",
+    "statName": "厦门/高崎",
+    "province": "福建",
+    "english": "Xiamen Gaoqi International Airport"
+  },
+  {
+    "iata": "HYN",
+    "icao": "ZSLQ",
+    "name": "台州路桥机场",
+    "statName": "台州/路桥",
+    "province": "浙江",
+    "english": "Taizhou Luqiao Airport"
+  },
+  {
+    "iata": "HFE",
+    "icao": "ZSOF",
+    "name": "合肥新桥国际机场",
+    "statName": "合肥/新桥",
+    "province": "安徽",
+    "english": "Hefei Xinqiao International Airport"
+  },
+  {
+    "iata": "JGS",
+    "icao": "ZSGS",
+    "name": "吉安井冈山机场",
+    "statName": "吉安/井冈山",
+    "province": "江西",
+    "english": "Jinggangshan Airport"
+  },
+  {
+    "iata": "TLQ",
+    "icao": "ZWTL",
+    "name": "吐鲁番交河机场",
+    "statName": "吐鲁番/交河",
+    "province": "新疆",
+    "english": "Turpan Jiaohe Airport"
+  },
+  {
+    "iata": "LLV",
+    "icao": "ZBLL",
+    "name": "吕梁大武机场",
+    "statName": "吕梁/大武",
+    "province": "山西",
+    "english": "Lüliang Dawu Airport"
+  },
+  {
+    "iata": "HLD",
+    "icao": "ZBLA",
+    "name": "呼伦贝尔海拉尔机场",
+    "statName": "呼伦贝尔/海拉尔",
+    "province": "内蒙古",
+    "english": "Hulunbuir Hailar Airport"
+  },
+  {
+    "iata": "HET",
+    "icao": "ZBHH",
+    "name": "呼和浩特白塔国际机场",
+    "statName": "呼和浩特/白塔",
+    "province": "内蒙古",
+    "english": "Hohhot Baita International Airport"
+  },
+  {
+    "iata": "HTN",
+    "icao": "ZWTN",
+    "name": "和田昆冈机场",
+    "statName": "和田/昆冈",
+    "province": "新疆",
+    "english": "Hotan Airport"
+  },
+  {
+    "iata": "HJB",
+    "icao": "ZWHJ",
+    "name": "和静巴音布鲁克机场",
+    "statName": "和静/巴音布鲁克",
+    "province": "新疆",
+    "english": "Hejing Bayinbuluke Airport"
+  },
+  {
+    "iata": "HMI",
+    "icao": "ZWHM",
+    "name": "哈密伊州机场",
+    "statName": "哈密/伊州",
+    "province": "新疆",
+    "english": "Hami Airport"
+  },
+  {
+    "iata": "HRB",
+    "icao": "ZYHB",
+    "name": "哈尔滨太平国际机场",
+    "statName": "哈尔滨/太平",
+    "province": "黑龙江",
+    "english": "Harbin Taiping International Airport"
+  },
+  {
+    "iata": "TVS",
+    "icao": "ZBSN",
+    "name": "唐山三女河机场",
+    "statName": "唐山/三女河",
+    "province": "河北",
+    "english": "Tangshan Sannühe Airport"
+  },
+  {
+    "iata": "KHG",
+    "icao": "ZWSH",
+    "name": "喀什徕宁国际机场",
+    "statName": "喀什/徕宁",
+    "province": "新疆",
+    "english": "Kashgar Laining International Airport"
+  },
+  {
+    "iata": "JNH",
+    "icao": "ZSJX",
+    "name": "嘉兴南湖机场",
+    "statName": "嘉兴/南湖",
+    "province": "浙江",
+    "english": "Jiaxing Nanhu Airport"
+  },
+  {
+    "iata": "JGN",
+    "icao": "ZLJQ",
+    "name": "嘉峪关酒泉国际机场",
+    "statName": "嘉峪关/酒泉",
+    "province": "甘肃",
+    "english": "Jiayuguan International Airport"
+  },
+  {
+    "iata": "GYU",
+    "icao": "ZLGY",
+    "name": "固原六盘山机场",
+    "statName": "固原/六盘山",
+    "province": "宁夏",
+    "english": "Guyuan Liupanshan Airport"
+  },
+  {
+    "iata": "TWC",
+    "icao": "ZWTS",
+    "name": "图木舒克唐王城机场",
+    "statName": "图木舒克/唐王城",
+    "province": "新疆",
+    "english": "Tumxuk Tangwangcheng Airport"
+  },
+  {
+    "iata": "HQL",
+    "icao": "ZWTK",
+    "name": "塔什库尔干红其拉甫机场",
+    "statName": "塔什库尔干/红其拉甫",
+    "province": "新疆",
+    "english": "Tashikuergan Hongqilafu Airport"
+  },
+  {
+    "iata": "TCG",
+    "icao": "ZWTC",
+    "name": "塔城千泉机场",
+    "statName": "塔城/千泉",
+    "province": "新疆",
+    "english": "Tacheng Qianquan Airport"
+  },
+  {
+    "iata": "JGD",
+    "icao": "ZYJD",
+    "name": "大兴安岭鄂伦春机场",
+    "statName": "大兴安岭/鄂伦春",
+    "province": "黑龙江",
+    "english": "Daxing'anling Elunchun Airport"
+  },
+  {
+    "iata": "DAT",
+    "icao": "ZBDT",
+    "name": "大同云冈国际机场",
+    "statName": "大同/云冈",
+    "province": "山西",
+    "english": "Datong Yungang International Airport"
+  },
+  {
+    "iata": "DQA",
+    "icao": "ZYDQ",
+    "name": "大庆萨尔图机场",
+    "statName": "大庆/萨尔图",
+    "province": "黑龙江",
+    "english": "Daqing Sartu Airport"
+  },
+  {
+    "iata": "DLU",
+    "icao": "ZPDL",
+    "name": "大理凤仪机场",
+    "statName": "大理/凤仪",
+    "province": "云南",
+    "english": "Dali Fengyi Airport"
+  },
+  {
+    "iata": "DLC",
+    "icao": "ZYTL",
+    "name": "大连周水子国际机场",
+    "statName": "大连/周水子",
+    "province": "辽宁",
+    "english": "Dalian Zhoushuizi International Airport"
+  },
+  {
+    "iata": "THQ",
+    "icao": "ZLTS",
+    "name": "天水麦积山机场",
+    "statName": "天水/麦积山",
+    "province": "甘肃",
+    "english": "Tianshui Maijishan Airport"
+  },
+  {
+    "iata": "TSN",
+    "icao": "ZBTJ",
+    "name": "天津滨海国际机场",
+    "statName": "天津/滨海",
+    "province": "天津",
+    "english": "Tianjin Binhai International Airport"
+  },
+  {
+    "iata": "TYN",
+    "icao": "ZBYN",
+    "name": "太原武宿国际机场",
+    "statName": "太原/武宿",
+    "province": "山西",
+    "english": "Taiyuan Wusu International Airport"
+  },
+  {
+    "iata": "JBK",
+    "icao": "ZWQT",
+    "name": "奇台江布拉克机场",
+    "statName": "奇台/江布拉克",
+    "province": "新疆",
+    "english": "Qitai Jiangbulake Airport"
+  },
+  {
+    "iata": "WEH",
+    "icao": "ZSWH",
+    "name": "威海大水泊机场",
+    "statName": "威海/大水泊",
+    "province": "山东",
+    "english": "Weihai Dashuibo Airport"
+  },
+  {
+    "iata": "NGB",
+    "icao": "ZSNB",
+    "name": "宁波栎社国际机场",
+    "statName": "宁波/栎社",
+    "province": "浙江",
+    "english": "Ningbo Lishe International Airport"
+  },
+  {
+    "iata": "NLH",
+    "icao": "ZPNL",
+    "name": "宁蒗泸沽湖机场",
+    "statName": "宁蒗/泸沽湖",
+    "province": "云南",
+    "english": "Ninglang Luguhu Airport"
+  },
+  {
+    "iata": "AQG",
+    "icao": "ZSAQ",
+    "name": "安庆天柱山机场",
+    "statName": "安庆/天柱山",
+    "province": "安徽",
+    "english": "Anqing Tianzhushan Airport / Anqing North Air Base"
+  },
+  {
+    "iata": "AKA",
+    "icao": "ZLAK",
+    "name": "安康富强机场",
+    "statName": "安康/富强",
+    "province": "陕西",
+    "english": "Ankang Fuqiang Airport"
+  },
+  {
+    "iata": "HQQ",
+    "icao": "ZHQQ",
+    "name": "安阳红旗渠机场",
+    "statName": "安阳/红旗渠",
+    "province": "河南",
+    "english": "Anyang Hongqiqu Airport"
+  },
+  {
+    "iata": "AVA",
+    "icao": "ZUAS",
+    "name": "安顺黄果树机场",
+    "statName": "安顺/黄果树",
+    "province": "贵州",
+    "english": "Anshun Huangguoshu Airport"
+  },
+  {
+    "iata": "YBP",
+    "icao": "ZUYB",
+    "name": "宜宾五粮液机场",
+    "statName": "宜宾/五粮液",
+    "province": "四川",
+    "english": "Yibin Wuliangye Airport"
+  },
+  {
+    "iata": "YIH",
+    "icao": "ZHYC",
+    "name": "宜昌三峡机场",
+    "statName": "宜昌/三峡",
+    "province": "湖北",
+    "english": "Yichang Sanxia Airport"
+  },
+  {
+    "iata": "YIC",
+    "icao": "ZSYC",
+    "name": "宜春明月山机场",
+    "statName": "宜春/明月山",
+    "province": "江西",
+    "english": "Yichun Mingyueshan Airport"
+  },
+  {
+    "iata": "FYN",
+    "icao": "ZWFY",
+    "name": "富蕴可可托海机场",
+    "statName": "富蕴/可可托海",
+    "province": "新疆",
+    "english": "Fuyun Koktokay Airport"
+  },
+  {
+    "iata": "LGZ",
+    "icao": "ZUSH",
+    "name": "山南隆子机场",
+    "statName": "山南/隆子",
+    "province": "西藏",
+    "english": "Shannan Longzi Airport"
+  },
+  {
+    "iata": "YYA",
+    "icao": "ZGYY",
+    "name": "岳阳三荷机场",
+    "statName": "岳阳/三荷",
+    "province": "湖南",
+    "english": "Yueyang Sanhe Airport"
+  },
+  {
+    "iata": "BZX",
+    "icao": "ZUBZ",
+    "name": "巴中恩阳机场",
+    "statName": "巴中/恩阳",
+    "province": "四川",
+    "english": "Bazhong Enyang Airport"
+  },
+  {
+    "iata": "RLK",
+    "icao": "ZBYZ",
+    "name": "巴彦淖尔天吉泰机场",
+    "statName": "巴彦淖尔/天吉泰",
+    "province": "内蒙古",
+    "english": "Bayannur Tianjitai Airport"
+  },
+  {
+    "iata": "DHH",
+    "icao": "ZWLK",
+    "name": "巴里坤大河机场",
+    "statName": "巴里坤/大河",
+    "province": "新疆",
+    "english": "Barkol Dahe Airport"
+  },
+  {
+    "iata": "KJI",
+    "icao": "ZWKN",
+    "name": "布尔津喀纳斯机场",
+    "statName": "布尔津/喀纳斯",
+    "province": "新疆",
+    "english": "Burqin Kanas Airport"
+  },
+  {
+    "iata": "CZX",
+    "icao": "ZSCG",
+    "name": "常州奔牛国际机场",
+    "statName": "常州/奔牛",
+    "province": "江苏",
+    "english": "Changzhou Benniu International Airport"
+  },
+  {
+    "iata": "CGD",
+    "icao": "ZGCD",
+    "name": "常德桃花源机场",
+    "statName": "常德/桃花源",
+    "province": "湖南",
+    "english": "Changde Taohuayuan Airport"
+  },
+  {
+    "iata": "GYS",
+    "icao": "ZUGU",
+    "name": "广元盘龙机场",
+    "statName": "广元/盘龙",
+    "province": "四川",
+    "english": "Guangyuan Panlong Airport"
+  },
+  {
+    "iata": "CAN",
+    "icao": "ZGGG",
+    "name": "广州白云国际机场",
+    "statName": "广州/白云",
+    "province": "广东",
+    "english": "Guangzhou Baiyun International Airport"
+  },
+  {
+    "iata": "IQN",
+    "icao": "ZLQY",
+    "name": "庆阳机场",
+    "statName": "庆阳",
+    "province": "甘肃",
+    "english": "Qingyang Xifeng Airport"
+  },
+  {
+    "iata": "KRL",
+    "icao": "ZWKL",
+    "name": "库尔勒梨城机场",
+    "statName": "库尔勒/梨城",
+    "province": "新疆",
+    "english": "Korla Licheng Airport"
+  },
+  {
+    "iata": "KCA",
+    "icao": "ZWKC",
+    "name": "库车龟兹机场",
+    "statName": "库车/龟兹",
+    "province": "新疆",
+    "english": "Kuqa Qiuci Airport"
+  },
+  {
+    "iata": "YNJ",
+    "icao": "ZYYJ",
+    "name": "延吉朝阳川机场",
+    "statName": "延吉/朝阳川",
+    "province": "吉林",
+    "english": "Yanji Chaoyangchuan Airport"
+  },
+  {
+    "iata": "ENY",
+    "icao": "ZLYA",
+    "name": "延安南泥湾机场",
+    "statName": "延安/南泥湾",
+    "province": "陕西",
+    "english": "Yan'an Nanniwan Airport"
+  },
+  {
+    "iata": "JSJ",
+    "icao": "ZYJS",
+    "name": "建三江湿地机场",
+    "statName": "建三江/湿地",
+    "province": "黑龙江",
+    "english": "Jiansanjiang Shidi Airport"
+  },
+  {
+    "iata": "ZQZ",
+    "icao": "ZBZJ",
+    "name": "张家口宁远机场",
+    "statName": "张家口/宁远",
+    "province": "河北",
+    "english": "Zhangjiakou Ningyuan Airport"
+  },
+  {
+    "iata": "DYG",
+    "icao": "ZGDY",
+    "name": "张家界荷花国际机场",
+    "statName": "张家界/荷花",
+    "province": "湖南",
+    "english": "Zhangjiajie Hehua International Airport"
+  },
+  {
+    "iata": "YZY",
+    "icao": "ZLZY",
+    "name": "张掖甘州机场",
+    "statName": "张掖/甘州",
+    "province": "甘肃",
+    "english": "Zhangye Ganzhou Airport"
+  },
+  {
+    "iata": "XUZ",
+    "icao": "ZSXZ",
+    "name": "徐州观音国际机场",
+    "statName": "徐州/观音",
+    "province": "江苏",
+    "english": "Xuzhou Guanyin International Airport"
+  },
+  {
+    "iata": "LUM",
+    "icao": "ZPMS",
+    "name": "德宏芒市国际机场",
+    "statName": "德宏/芒市",
+    "province": "云南",
+    "english": "Dehong Mangshi International Airport"
+  },
+  {
+    "iata": "WUT",
+    "icao": "ZBXZ",
+    "name": "忻州五台山机场",
+    "statName": "忻州/五台山",
+    "province": "山西",
+    "english": "Xinzhou Wutaishan Airport"
+  },
+  {
+    "iata": "HJJ",
+    "icao": "ZGCJ",
+    "name": "怀化芷江机场",
+    "statName": "怀化/芷江",
+    "province": "湖南",
+    "english": "Huaihua Zhijiang Airport"
+  },
+  {
+    "iata": "ENH",
+    "icao": "ZHES",
+    "name": "恩施许家坪机场",
+    "statName": "恩施/许家坪",
+    "province": "湖北",
+    "english": "Enshi Xujiaping Airport"
+  },
+  {
+    "iata": "HUZ",
+    "icao": "ZGHZ",
+    "name": "惠州平潭机场",
+    "statName": "惠州/平潭",
+    "province": "广东",
+    "english": "Huizhou Pingtan Airport"
+  },
+  {
+    "iata": "CTU",
+    "icao": "ZUUU",
+    "name": "成都双流国际机场",
+    "statName": "成都/双流",
+    "province": "四川",
+    "english": "Chengdu Shuangliu International Airport"
+  },
+  {
+    "iata": "TFU",
+    "icao": "ZUTF",
+    "name": "成都天府国际机场",
+    "statName": "成都/天府",
+    "province": "四川",
+    "english": "Chengdu Tianfu International Airport"
+  },
+  {
+    "iata": "NZL",
+    "icao": "ZBZL",
+    "name": "扎兰屯成吉思汗机场",
+    "statName": "扎兰屯/成吉思汗",
+    "province": "内蒙古",
+    "english": "Zhalantun Genghis Khan Airport"
+  },
+  {
+    "iata": "YTY",
+    "icao": "ZSYA",
+    "name": "扬州泰州机场",
+    "statName": "扬州/泰州",
+    "province": "江苏",
+    "english": "Yangzhou Taizhou Airport"
+  },
+  {
+    "iata": "CDE",
+    "icao": "ZBCD",
+    "name": "承德普宁机场",
+    "statName": "承德/普宁",
+    "province": "河北",
+    "english": "Chengde Puning Airport"
+  },
+  {
+    "iata": "FYJ",
+    "icao": "ZYFY",
+    "name": "抚远东极机场",
+    "statName": "抚远/东极",
+    "province": "黑龙江",
+    "english": "Fuyuan Dongji Airport"
+  },
+  {
+    "iata": "LXA",
+    "icao": "ZULS",
+    "name": "拉萨贡嘎国际机场",
+    "statName": "拉萨/贡嘎",
+    "province": "西藏",
+    "english": "Lhasa Gonggar International Airport"
+  },
+  {
+    "iata": "SWA",
+    "icao": "ZGOW",
+    "name": "揭阳潮汕国际机场",
+    "statName": "揭阳/潮汕",
+    "province": "广东",
+    "english": "Jieyang Chaoshan International Airport"
+  },
+  {
+    "iata": "PZI",
+    "icao": "ZUZH",
+    "name": "攀枝花保安营机场",
+    "statName": "攀枝花/保安营",
+    "province": "四川",
+    "english": "Panzhihua Bao'anying Airport"
+  },
+  {
+    "iata": "DNH",
+    "icao": "ZLDH",
+    "name": "敦煌莫高国际机场",
+    "statName": "敦煌/莫高",
+    "province": "甘肃",
+    "english": "Dunhuang Mogao International Airport"
+  },
+  {
+    "iata": "WNH",
+    "icao": "ZPWS",
+    "name": "文山砚山机场",
+    "statName": "文山/砚山",
+    "province": "云南",
+    "english": "Wenshan Puzhehei Airport"
+  },
+  {
+    "iata": "NLT",
+    "icao": "ZWNL",
+    "name": "新源那拉提机场",
+    "statName": "新源/那拉提",
+    "province": "新疆",
+    "english": "Xinyuan Nalati Airport"
+  },
+  {
+    "iata": "WUX",
+    "icao": "ZSWX",
+    "name": "无锡硕放国际机场",
+    "statName": "无锡/硕放",
+    "province": "江苏",
+    "english": "Sunan Shuofang International Airport"
+  },
+  {
+    "iata": "RKZ",
+    "icao": "ZURK",
+    "name": "日喀则和平机场",
+    "statName": "日喀则/和平",
+    "province": "西藏",
+    "english": "Xigaze Peace Airport / Shigatse Air Base"
+  },
+  {
+    "iata": "DDR",
+    "icao": "ZUDR",
+    "name": "日喀则定日机场",
+    "statName": "日喀则/定日",
+    "province": "西藏",
+    "english": "Shigatse Tingri Airport"
+  },
+  {
+    "iata": "RIZ",
+    "icao": "ZSRZ",
+    "name": "日照山字河机场",
+    "statName": "日照/山字河",
+    "province": "山东",
+    "english": "Rizhao Shanzihe Airport"
+  },
+  {
+    "iata": "KMG",
+    "icao": "ZPPP",
+    "name": "昆明长水国际机场",
+    "statName": "昆明/长水",
+    "province": "云南",
+    "english": "Kunming Changshui International Airport"
+  },
+  {
+    "iata": "BPX",
+    "icao": "ZUBD",
+    "name": "昌都邦达机场",
+    "statName": "昌都/邦达",
+    "province": "西藏",
+    "english": "Qamdo Bangda Airport"
+  },
+  {
+    "iata": "ZFL",
+    "icao": "ZWZS",
+    "name": "昭苏天马机场",
+    "statName": "昭苏/天马",
+    "province": "新疆",
+    "english": "Zhaosu Tianma Airport"
+  },
+  {
+    "iata": "ZAT",
+    "icao": "ZPZT",
+    "name": "昭通机场",
+    "statName": "昭通",
+    "province": "云南",
+    "english": "Zhaotong Zhaoyang Airport"
+  },
+  {
+    "iata": "SYM",
+    "icao": "ZPSM",
+    "name": "普洱思茅机场",
+    "statName": "普洱/思茅",
+    "province": "云南",
+    "english": "Pu'er Simao Airport"
+  },
+  {
+    "iata": "JDZ",
+    "icao": "ZSJD",
+    "name": "景德镇罗家机场",
+    "statName": "景德镇/罗家",
+    "province": "江西",
+    "english": "Jingdezhen Luojia Airport"
+  },
+  {
+    "iata": "SZH",
+    "icao": "ZBSG",
+    "name": "朔州滋润机场",
+    "statName": "朔州/滋润",
+    "province": "山西",
+    "english": "Shuozhou Zirun Airport"
+  },
+  {
+    "iata": "CHG",
+    "icao": "ZYCY",
+    "name": "朝阳机场",
+    "statName": "朝阳",
+    "province": "辽宁",
+    "english": "Chaoyang Airport"
+  },
+  {
+    "iata": "HGH",
+    "icao": "ZSHC",
+    "name": "杭州萧山国际机场",
+    "statName": "杭州/萧山",
+    "province": "浙江",
+    "english": "Hangzhou Xiaoshan International Airport"
+  },
+  {
+    "iata": "YSQ",
+    "icao": "ZYSQ",
+    "name": "松原查干湖机场",
+    "statName": "松原/查干湖",
+    "province": "吉林",
+    "english": "Songyuan Chaganhu Airport"
+  },
+  {
+    "iata": "LZY",
+    "icao": "ZUNZ",
+    "name": "林芝米林机场",
+    "statName": "林芝/米林",
+    "province": "西藏",
+    "english": "Nyingchi Mainling Airport"
+  },
+  {
+    "iata": "GMQ",
+    "icao": "ZLGL",
+    "name": "果洛玛沁机场",
+    "statName": "果洛/玛沁",
+    "province": "青海",
+    "english": "Golog Maqên Airport"
+  },
+  {
+    "iata": "LZH",
+    "icao": "ZGZH",
+    "name": "柳州白莲机场",
+    "statName": "柳州/白莲",
+    "province": "广西",
+    "english": "Liuzhou Bailian Airport / Bailian Air Base"
+  },
+  {
+    "iata": "GOQ",
+    "icao": "ZLGM",
+    "name": "格尔木机场",
+    "statName": "格尔木",
+    "province": "青海",
+    "english": "Golmud Airport"
+  },
+  {
+    "iata": "KWL",
+    "icao": "ZGKL",
+    "name": "桂林两江国际机场",
+    "statName": "桂林/两江",
+    "province": "广西",
+    "english": "Guilin Liangjiang International Airport"
+  },
+  {
+    "iata": "MXZ",
+    "icao": "ZGMX",
+    "name": "梅州梅县国际机场",
+    "statName": "梅州/梅县",
+    "province": "广东",
+    "english": "Meizhou Meixian Changgangji International Airport"
+  },
+  {
+    "iata": "WUZ",
+    "icao": "ZGWZ",
+    "name": "梧州西江机场",
+    "statName": "梧州/西江",
+    "province": "广西",
+    "english": "Wuzhou Xijiang Airport"
+  },
+  {
+    "iata": "UYN",
+    "icao": "ZLYL",
+    "name": "榆林榆阳机场",
+    "statName": "榆林/榆阳",
+    "province": "陕西",
+    "english": "Yulin Yuyang Airport"
+  },
+  {
+    "iata": "WUS",
+    "icao": "ZSWY",
+    "name": "武夷山机场",
+    "statName": "武夷山",
+    "province": "福建",
+    "english": "Nanping Wuyishan Airport"
+  },
+  {
+    "iata": "WUH",
+    "icao": "ZHHH",
+    "name": "武汉天河国际机场",
+    "statName": "武汉/天河",
+    "province": "湖北",
+    "english": "Wuhan Tianhe International Airport"
+  },
+  {
+    "iata": "BFJ",
+    "icao": "ZUBJ",
+    "name": "毕节飞雄机场",
+    "statName": "毕节/飞雄",
+    "province": "贵州",
+    "english": "Bijie Feixiong Airport"
+  },
+  {
+    "iata": "LLF",
+    "icao": "ZGLG",
+    "name": "永州零陵机场",
+    "statName": "永州/零陵",
+    "province": "湖南",
+    "english": "Yongzhou Lingling Airport"
+  },
+  {
+    "iata": "HZG",
+    "icao": "ZLHZ",
+    "name": "汉中城固机场",
+    "statName": "汉中/城固",
+    "province": "陕西",
+    "english": "Hanzhong Chenggu Airport"
+  },
+  {
+    "iata": "JUH",
+    "icao": "ZSJH",
+    "name": "池州九华山机场",
+    "statName": "池州/九华山",
+    "province": "安徽",
+    "english": "Chizhou Jiuhuashan Airport"
+  },
+  {
+    "iata": "SHE",
+    "icao": "ZYTX",
+    "name": "沈阳桃仙国际机场",
+    "statName": "沈阳/桃仙",
+    "province": "辽宁",
+    "english": "Shenyang Taoxian International Airport"
+  },
+  {
+    "iata": "CWJ",
+    "icao": "ZPCW",
+    "name": "沧源佤山机场",
+    "statName": "沧源/佤山",
+    "province": "云南",
+    "english": "Cangyuan Washan Airport"
+  },
+  {
+    "iata": "HCJ",
+    "icao": "ZGHC",
+    "name": "河池金城江机场",
+    "statName": "河池/金城江",
+    "province": "广西",
+    "english": "Hechi Jinchengjiang Airport"
+  },
+  {
+    "iata": "JJN",
+    "icao": "ZSQZ",
+    "name": "泉州晋江国际机场",
+    "statName": "泉州/晋江",
+    "province": "福建",
+    "english": "Quanzhou Jinjiang International Airport"
+  },
+  {
+    "iata": "LZO",
+    "icao": "ZULZ",
+    "name": "泸州云龙机场",
+    "statName": "泸州/云龙",
+    "province": "四川",
+    "english": "Luzhou Yunlong Airport"
+  },
+  {
+    "iata": "LYA",
+    "icao": "ZHLY",
+    "name": "洛阳北郊机场",
+    "statName": "洛阳/北郊",
+    "province": "河南",
+    "english": "Luoyang Beijiao Airport"
+  },
+  {
+    "iata": "TNA",
+    "icao": "ZSJN",
+    "name": "济南遥墙国际机场",
+    "statName": "济南/遥墙",
+    "province": "山东",
+    "english": "Jinan Yaoqiang International Airport"
+  },
+  {
+    "iata": "JNG",
+    "icao": "ZSJG",
+    "name": "济宁大安机场",
+    "statName": "济宁/大安",
+    "province": "山东",
+    "english": "Jining Da'an Airport"
+  },
+  {
+    "iata": "HBQ",
+    "icao": "ZLHB",
+    "name": "海北祁连机场",
+    "statName": "海北/祁连",
+    "province": "青海",
+    "english": "Haibei Qilian Airport"
+  },
+  {
+    "iata": "HAK",
+    "icao": "ZJHK",
+    "name": "海口美兰国际机场",
+    "statName": "海口/美兰",
+    "province": "海南",
+    "english": "Haikou Meilan International Airport"
+  },
+  {
+    "iata": "HXD",
+    "icao": "ZLDL",
+    "name": "海西德令哈机场",
+    "statName": "海西/德令哈",
+    "province": "青海",
+    "english": "Haixi Delingha Airport"
+  },
+  {
+    "iata": "HTT",
+    "icao": "ZLHX",
+    "name": "海西茫崖机场",
+    "statName": "海西/茫崖",
+    "province": "青海",
+    "english": "Huatugou Airport"
+  },
+  {
+    "iata": "HIA",
+    "icao": "ZSSH",
+    "name": "淮安涟水机场",
+    "statName": "淮安/涟水",
+    "province": "江苏",
+    "english": "Huai'an Lianshui Airport"
+  },
+  {
+    "iata": "SZX",
+    "icao": "ZGSZ",
+    "name": "深圳宝安国际机场",
+    "statName": "深圳/宝安",
+    "province": "广东",
+    "english": "Shenzhen Bao'an International Airport"
+  },
+  {
+    "iata": "WNZ",
+    "icao": "ZSWZ",
+    "name": "温州龙湾国际机场",
+    "statName": "温州/龙湾",
+    "province": "浙江",
+    "english": "Wenzhou Longwan International Airport"
+  },
+  {
+    "iata": "DXJ",
+    "icao": "ZGXX",
+    "name": "湘西边城机场",
+    "statName": "湘西/边城",
+    "province": "湖南",
+    "english": "Xiangxi Biancheng Airport"
+  },
+  {
+    "iata": "ZHA",
+    "icao": "ZGZJ",
+    "name": "湛江吴川国际机场",
+    "statName": "湛江/吴川",
+    "province": "广东",
+    "english": "Zhanjiang Wuchuan International Airport"
+  },
+  {
+    "iata": "NZH",
+    "icao": "ZBMZ",
+    "name": "满洲里西郊机场",
+    "statName": "满洲里/西郊",
+    "province": "内蒙古",
+    "english": "Manzhouli Xijiao Airport"
+  },
+  {
+    "iata": "OHE",
+    "icao": "ZYMH",
+    "name": "漠河古莲机场",
+    "statName": "漠河/古莲",
+    "province": "黑龙江",
+    "english": "Mohe Gulian Airport"
+  },
+  {
+    "iata": "WEF",
+    "icao": "ZSWF",
+    "name": "潍坊机场",
+    "statName": "潍坊",
+    "province": "山东",
+    "english": "Weifang Nanyuan Airport"
+  },
+  {
+    "iata": "JMJ",
+    "icao": "ZPJM",
+    "name": "澜沧景迈机场",
+    "statName": "澜沧/景迈",
+    "province": "云南",
+    "english": "Lancang Jingmai Airport"
+  },
+  {
+    "iata": "MFM",
+    "icao": "VMMC",
+    "name": "澳门国际机场",
+    "statName": "澳门",
+    "province": "澳门",
+    "english": "Macau International Airport"
+  },
+  {
+    "iata": "YNT",
+    "icao": "ZSYT",
+    "name": "烟台蓬莱国际机场",
+    "statName": "烟台/蓬莱",
+    "province": "山东",
+    "english": "Yantai Penglai International Airport"
+  },
+  {
+    "iata": "MDG",
+    "icao": "ZYMD",
+    "name": "牡丹江海浪国际机场",
+    "statName": "牡丹江/海浪",
+    "province": "黑龙江",
+    "english": "Mudanjiang Hailang International Airport"
+  },
+  {
+    "iata": "YLX",
+    "icao": "ZGYL",
+    "name": "玉林福绵机场",
+    "statName": "玉林/福绵",
+    "province": "广西",
+    "english": "Yulin Fumian Airport"
+  },
+  {
+    "iata": "YUS",
+    "icao": "ZLYS",
+    "name": "玉树巴塘机场",
+    "statName": "玉树/巴塘",
+    "province": "青海",
+    "english": "Yushu Batang Airport"
+  },
+  {
+    "iata": "ZUH",
+    "icao": "ZGSD",
+    "name": "珠海金湾机场",
+    "statName": "珠海/金湾",
+    "province": "广东",
+    "english": "Zhuhai Jinwan Airport"
+  },
+  {
+    "iata": "BAR",
+    "icao": "ZJQH",
+    "name": "琼海博鳌机场",
+    "statName": "琼海/博鳌",
+    "province": "海南",
+    "english": "Qionghai Bo'ao Airport"
+  },
+  {
+    "iata": "GXH",
+    "icao": "ZLXH",
+    "name": "甘南夏河机场",
+    "statName": "甘南/夏河",
+    "province": "甘肃",
+    "english": "Gannan Xiahe Airport"
+  },
+  {
+    "iata": "KGT",
+    "icao": "ZUKD",
+    "name": "甘孜康定机场",
+    "statName": "甘孜/康定",
+    "province": "四川",
+    "english": "Kangding Airport"
+  },
+  {
+    "iata": "GZG",
+    "icao": "ZUGZ",
+    "name": "甘孜格萨尔机场",
+    "statName": "甘孜/格萨尔",
+    "province": "四川",
+    "english": "Garze Gesar Airport"
+  },
+  {
+    "iata": "DBC",
+    "icao": "ZYBA",
+    "name": "白城长安机场",
+    "statName": "白城/长安",
+    "province": "吉林",
+    "english": "Baicheng Chang'an Airport"
+  },
+  {
+    "iata": "NBS",
+    "icao": "ZYBS",
+    "name": "白山长白山机场",
+    "statName": "白山/长白山",
+    "province": "吉林",
+    "english": "Changbaishan Airport"
+  },
+  {
+    "iata": "AEB",
+    "icao": "ZGBS",
+    "name": "百色巴马机场",
+    "statName": "百色/巴马",
+    "province": "广西",
+    "english": "Baise (Bose) Bama Airport"
+  },
+  {
+    "iata": "YNZ",
+    "icao": "ZSYN",
+    "name": "盐城南洋国际机场",
+    "statName": "盐城/南洋",
+    "province": "江苏",
+    "english": "Yancheng Nanyang International Airport"
+  },
+  {
+    "iata": "SJW",
+    "icao": "ZBSJ",
+    "name": "石家庄正定国际机场",
+    "statName": "石家庄/正定",
+    "province": "河北",
+    "english": "Shijiazhuang Zhengding International Airport"
+  },
+  {
+    "iata": "SHF",
+    "icao": "ZWHZ",
+    "name": "石河子花园机场",
+    "statName": "石河子/花园",
+    "province": "新疆",
+    "english": "Shihezi Huayuan Airport"
+  },
+  {
+    "iata": "HPG",
+    "icao": "ZHSN",
+    "name": "神农架红坪机场",
+    "statName": "神农架/红坪",
+    "province": "湖北",
+    "english": "Shennongjia Hongping Airport"
+  },
+  {
+    "iata": "FOC",
+    "icao": "ZSFZ",
+    "name": "福州长乐国际机场",
+    "statName": "福州/长乐",
+    "province": "福建",
+    "english": "Fuzhou Changle International Airport"
+  },
+  {
+    "iata": "BPE",
+    "icao": "ZBDH",
+    "name": "秦皇岛北戴河机场",
+    "statName": "秦皇岛/北戴河",
+    "province": "河北",
+    "english": "Qinhuangdao Beidaihe Airport"
+  },
+  {
+    "iata": "DCY",
+    "icao": "ZUDC",
+    "name": "稻城亚丁机场",
+    "statName": "稻城/亚丁",
+    "province": "四川",
+    "english": "Daocheng Yading Airport"
+  },
+  {
+    "iata": "HSF",
+    "icao": "ZYSD",
+    "name": "绥芬河东宁机场",
+    "statName": "绥芬河/东宁",
+    "province": "黑龙江",
+    "english": "Suifenhe Dongning Airport"
+  },
+  {
+    "iata": "MIG",
+    "icao": "ZUMY",
+    "name": "绵阳南郊机场",
+    "statName": "绵阳/南郊",
+    "province": "四川",
+    "english": "Mianyang Nanjiao Airport"
+  },
+  {
+    "iata": "TCZ",
+    "icao": "ZPTC",
+    "name": "腾冲驼峰机场",
+    "statName": "腾冲/驼峰",
+    "province": "云南",
+    "english": "Tengchong Tuofeng Airport"
+  },
+  {
+    "iata": "HSN",
+    "icao": "ZSZS",
+    "name": "舟山普陀山国际机场",
+    "statName": "舟山/普陀山",
+    "province": "浙江",
+    "english": "Zhoushan Putuoshan International Airport"
+  },
+  {
+    "iata": "WHA",
+    "icao": "ZSWA",
+    "name": "芜湖宣州机场",
+    "statName": "芜湖/宣州",
+    "province": "安徽",
+    "english": "Wuhu Xuanzhou Airport"
+  },
+  {
+    "iata": "RQA",
+    "icao": "ZWRQ",
+    "name": "若羌楼兰机场",
+    "statName": "若羌/楼兰",
+    "province": "新疆",
+    "english": "Ruoqiang Loulan Airport"
+  },
+  {
+    "iata": "SHS",
+    "icao": "ZHJZ",
+    "name": "荆州沙市机场",
+    "statName": "荆州/沙市",
+    "province": "湖北",
+    "english": "Jingzhou Shashi Airport"
+  },
+  {
+    "iata": "QSZ",
+    "icao": "ZWSC",
+    "name": "莎车叶尔羌机场",
+    "statName": "莎车/叶尔羌",
+    "province": "新疆",
+    "english": "Shache Airport"
+  },
+  {
+    "iata": "HZA",
+    "icao": "ZSHZ",
+    "name": "菏泽牡丹机场",
+    "statName": "菏泽/牡丹",
+    "province": "山东",
+    "english": "Heze Mudan Airport"
+  },
+  {
+    "iata": "YKH",
+    "icao": "ZYYK",
+    "name": "营口兰旗机场",
+    "statName": "营口/兰旗",
+    "province": "辽宁",
+    "english": "Yingkou Lanqi Airport"
+  },
+  {
+    "iata": "BFY",
+    "icao": "ZSBA",
+    "name": "蚌埠滕湖机场",
+    "statName": "蚌埠/滕湖",
+    "province": "安徽",
+    "english": "Bengbu Tenghu Airport"
+  },
+  {
+    "iata": "HNY",
+    "icao": "ZGHY",
+    "name": "衡阳南岳机场",
+    "statName": "衡阳/南岳",
+    "province": "湖南",
+    "english": "Hengyang Nanyue Airport"
+  },
+  {
+    "iata": "JUZ",
+    "icao": "ZSJU",
+    "name": "衢州机场",
+    "statName": "衢州",
+    "province": "浙江",
+    "english": "Quzhou Airport"
+  },
+  {
+    "iata": "XFN",
+    "icao": "ZHXF",
+    "name": "襄阳刘集机场",
+    "statName": "襄阳/刘集",
+    "province": "湖北",
+    "english": "Xiangyang Liuji Airport"
+  },
+  {
+    "iata": "JHG",
+    "icao": "ZPJH",
+    "name": "西双版纳嘎洒国际机场",
+    "statName": "西双版纳/嘎洒",
+    "province": "云南",
+    "english": "Xishuangbanna Gasa International Airport"
+  },
+  {
+    "iata": "XNN",
+    "icao": "ZLXN",
+    "name": "西宁曹家堡国际机场",
+    "statName": "西宁/曹家堡",
+    "province": "青海",
+    "english": "Xining Caojiabao International Airport"
+  },
+  {
+    "iata": "XIY",
+    "icao": "ZLXY",
+    "name": "西安咸阳国际机场",
+    "statName": "西安/咸阳",
+    "province": "陕西",
+    "english": "Xi'an Xianyang International Airport"
+  },
+  {
+    "iata": "XIC",
+    "icao": "ZUXC",
+    "name": "西昌青山机场",
+    "statName": "西昌/青山",
+    "province": "四川",
+    "english": "Xichang Qingshan Airport"
+  },
+  {
+    "iata": "KWE",
+    "icao": "ZUGY",
+    "name": "贵阳龙洞堡国际机场",
+    "statName": "贵阳/龙洞堡",
+    "province": "贵州",
+    "english": "Guiyang Longdongbao International Airport"
+  },
+  {
+    "iata": "JRJ",
+    "icao": "ZSRJ",
+    "name": "赣州瑞金机场",
+    "statName": "赣州/瑞金",
+    "province": "江西",
+    "english": "Ganzhou Ruijin Airport"
+  },
+  {
+    "iata": "KOW",
+    "icao": "ZSGZ",
+    "name": "赣州黄金机场",
+    "statName": "赣州/黄金",
+    "province": "江西",
+    "english": "Ganzhou Huangjin Airport"
+  },
+  {
+    "iata": "CIF",
+    "icao": "ZBCF",
+    "name": "赤峰玉龙机场",
+    "statName": "赤峰/玉龙",
+    "province": "内蒙古",
+    "english": "Chifeng Yulong Airport"
+  },
+  {
+    "iata": "DZH",
+    "icao": "ZUDA",
+    "name": "达州金垭机场",
+    "statName": "达州/金垭",
+    "province": "四川",
+    "english": "Dazhou Jinya Airport"
+  },
+  {
+    "iata": "YCU",
+    "icao": "ZBYC",
+    "name": "运城盐湖国际机场",
+    "statName": "运城/盐湖",
+    "province": "山西",
+    "english": "Yuncheng Yanhu International Airport"
+  },
+  {
+    "iata": "LYG",
+    "icao": "ZSLG",
+    "name": "连云港花果山国际机场",
+    "statName": "连云港/花果山",
+    "province": "江苏",
+    "english": "Lianyungang Huaguoshan International Airport"
+  },
+  {
+    "iata": "LCX",
+    "icao": "ZSLO",
+    "name": "连城冠豸山机场",
+    "statName": "连城/冠豸山",
+    "province": "福建",
+    "english": "Liancheng Guanzhishan Airport"
+  },
+  {
+    "iata": "DIG",
+    "icao": "ZPDQ",
+    "name": "迪庆香格里拉机场",
+    "statName": "迪庆/香格里拉",
+    "province": "云南",
+    "english": "Diqing Shangri-La Airport"
+  },
+  {
+    "iata": "TNH",
+    "icao": "ZYTN",
+    "name": "通化三源浦机场",
+    "statName": "通化/三源浦",
+    "province": "吉林",
+    "english": "Tonghua Sanyuanpu Airport"
+  },
+  {
+    "iata": "TGO",
+    "icao": "ZBTL",
+    "name": "通辽机场",
+    "statName": "通辽",
+    "province": "内蒙古",
+    "english": "Tongliao Airport"
+  },
+  {
+    "iata": "ZYI",
+    "icao": "ZUZY",
+    "name": "遵义新舟机场",
+    "statName": "遵义/新舟",
+    "province": "贵州",
+    "english": "Zunyi Xinzhou Airport"
+  },
+  {
+    "iata": "WMT",
+    "icao": "ZUMT",
+    "name": "遵义茅台机场",
+    "statName": "遵义/茅台",
+    "province": "贵州",
+    "english": "Zunyi Maotai Airport"
+  },
+  {
+    "iata": "XNT",
+    "icao": "ZBXT",
+    "name": "邢台褡裢机场",
+    "statName": "邢台/褡裢",
+    "province": "河北",
+    "english": "Xingtai Dalian Airport"
+  },
+  {
+    "iata": "HDG",
+    "icao": "ZBHD",
+    "name": "邯郸机场",
+    "statName": "邯郸",
+    "province": "河北",
+    "english": "Handan Airport"
+  },
+  {
+    "iata": "WGN",
+    "icao": "ZGSY",
+    "name": "邵阳武冈机场",
+    "statName": "邵阳/武冈",
+    "province": "湖南",
+    "english": "Shaoyang Wugang Airport"
+  },
+  {
+    "iata": "CGO",
+    "icao": "ZHCC",
+    "name": "郑州新郑国际机场",
+    "statName": "郑州/新郑",
+    "province": "河南",
+    "english": "Zhengzhou Xinzheng International Airport"
+  },
+  {
+    "iata": "HCZ",
+    "icao": "ZGCZ",
+    "name": "郴州北湖机场",
+    "statName": "郴州/北湖",
+    "province": "湖南",
+    "english": "Chenzhou Beihu Airport"
+  },
+  {
+    "iata": "DSN",
+    "icao": "ZBDS",
+    "name": "鄂尔多斯伊金霍洛国际机场",
+    "statName": "鄂尔多斯/伊金霍洛",
+    "province": "内蒙古",
+    "english": "Ordos Ejin Horo International Airport"
+  },
+  {
+    "iata": "EHU",
+    "icao": "ZHEC",
+    "name": "鄂州花湖国际机场",
+    "statName": "鄂州/花湖",
+    "province": "湖北",
+    "english": "Ezhou Huahu International Airport"
+  },
+  {
+    "iata": "CQW",
+    "icao": "ZUWL",
+    "name": "重庆仙女山机场",
+    "statName": "重庆/仙女山",
+    "province": "重庆",
+    "english": "Chongqing Xiannüshan Airport"
+  },
+  {
+    "iata": "WSK",
+    "icao": "ZUWS",
+    "name": "重庆巫山机场",
+    "statName": "重庆/巫山",
+    "province": "重庆",
+    "english": "Chongqing Wushan Airport"
+  },
+  {
+    "iata": "CKG",
+    "icao": "ZUCK",
+    "name": "重庆江北国际机场",
+    "statName": "重庆/江北",
+    "province": "重庆",
+    "english": "Chongqing Jiangbei International Airport"
+  },
+  {
+    "iata": "JIC",
+    "icao": "ZLJC",
+    "name": "金昌金川机场",
+    "statName": "金昌/金川",
+    "province": "甘肃",
+    "english": "Jinchang Jinchuan Airport"
+  },
+  {
+    "iata": "TEN",
+    "icao": "ZUTR",
+    "name": "铜仁凤凰机场",
+    "statName": "铜仁/凤凰",
+    "province": "贵州",
+    "english": "Tongren Fenghuang Airport"
+  },
+  {
+    "iata": "DEJ",
+    "icao": "ZUDJ",
+    "name": "铜仁德江机场",
+    "statName": "铜仁/德江",
+    "province": "贵州",
+    "english": "Tongren Dejiang Airport"
+  },
+  {
+    "iata": "INC",
+    "icao": "ZLIC",
+    "name": "银川河东国际机场",
+    "statName": "银川/河东",
+    "province": "宁夏",
+    "english": "Yinchuan Hedong International Airport"
+  },
+  {
+    "iata": "XIL",
+    "icao": "ZBXH",
+    "name": "锡林浩特机场",
+    "statName": "锡林浩特",
+    "province": "内蒙古",
+    "english": "Xilinhot Airport"
+  },
+  {
+    "iata": "JNZ",
+    "icao": "ZYJZ",
+    "name": "锦州锦州湾机场",
+    "statName": "锦州/锦州湾",
+    "province": "辽宁",
+    "english": "Jinzhou Bay Airport"
+  },
+  {
+    "iata": "CGQ",
+    "icao": "ZYCC",
+    "name": "长春龙嘉国际机场",
+    "statName": "长春/龙嘉",
+    "province": "吉林",
+    "english": "Changchun Longjia International Airport"
+  },
+  {
+    "iata": "CSX",
+    "icao": "ZGHA",
+    "name": "长沙黄花国际机场",
+    "statName": "长沙/黄花",
+    "province": "湖南",
+    "english": "Changsha Huanghua International Airport"
+  },
+  {
+    "iata": "CIH",
+    "icao": "ZBCZ",
+    "name": "长治王村机场",
+    "statName": "长治/王村",
+    "province": "山西",
+    "english": "Changzhi Wangcun Airport"
+  },
+  {
+    "iata": "CNI",
+    "icao": "ZYCH",
+    "name": "长海大长山岛机场",
+    "statName": "长海/大长山岛",
+    "province": "辽宁",
+    "english": "Changhai Dachangshandao Airport"
+  },
+  {
+    "iata": "LZG",
+    "icao": "ZULA",
+    "name": "阆中古城机场",
+    "statName": "阆中/古城",
+    "province": "四川",
+    "english": "Langzhong Gucheng Airport"
+  },
+  {
+    "iata": "FUG",
+    "icao": "ZSFY",
+    "name": "阜阳机场",
+    "statName": "阜阳",
+    "province": "安徽",
+    "english": "Fuyang Xiguan Airport"
+  },
+  {
+    "iata": "AKU",
+    "icao": "ZWAK",
+    "name": "阿克苏红旗坡机场",
+    "statName": "阿克苏/红旗坡",
+    "province": "新疆",
+    "english": "Aksu Hongqipo Airport"
+  },
+  {
+    "iata": "AAT",
+    "icao": "ZWAT",
+    "name": "阿勒泰雪都机场",
+    "statName": "阿勒泰/雪都",
+    "province": "新疆",
+    "english": "Altay Xuedu Airport"
+  },
+  {
+    "iata": "AHJ",
+    "icao": "ZUHY",
+    "name": "阿坝红原机场",
+    "statName": "阿坝/红原",
+    "province": "四川",
+    "english": "Hongyuan Airport"
+  },
+  {
+    "iata": "YIE",
+    "icao": "ZBES",
+    "name": "阿尔山伊尔施机场",
+    "statName": "阿尔山/伊尔施",
+    "province": "内蒙古",
+    "english": "Arxan Yi'ershi Airport"
+  },
+  {
+    "iata": "RHT",
+    "icao": "ZBAR",
+    "name": "阿拉善右旗巴丹吉林机场",
+    "statName": "阿拉善右旗/巴丹吉林",
+    "province": "内蒙古",
+    "english": "Alxa Right Banner Badanjilin Airport"
+  },
+  {
+    "iata": "AXF",
+    "icao": "ZBAL",
+    "name": "阿拉善左旗巴彦浩特机场",
+    "statName": "阿拉善左旗/巴彦浩特",
+    "province": "内蒙古",
+    "english": "Alxa Left Banner Bayanhot Airport"
+  },
+  {
+    "iata": "ACF",
+    "icao": "ZWAL",
+    "name": "阿拉尔塔里木机场",
+    "statName": "阿拉尔/塔里木",
+    "province": "新疆",
+    "english": "Aral Tarim Airport"
+  },
+  {
+    "iata": "NGQ",
+    "icao": "ZUAL",
+    "name": "阿里昆莎机场",
+    "statName": "阿里/昆莎",
+    "province": "西藏",
+    "english": "Ngari Gunsa Airport"
+  },
+  {
+    "iata": "APJ",
+    "icao": "ZUPL",
+    "name": "阿里普兰机场",
+    "statName": "阿里/普兰",
+    "province": "西藏",
+    "english": "Ali Pulan Airport"
+  },
+  {
+    "iata": "LNL",
+    "icao": "ZLLN",
+    "name": "陇南成县机场",
+    "statName": "陇南/成县",
+    "province": "甘肃",
+    "english": "Longnan Chengzhou Airport"
+  },
+  {
+    "iata": "HUO",
+    "icao": "ZBHZ",
+    "name": "霍林郭勒霍林河机场",
+    "statName": "霍林郭勒/霍林河",
+    "province": "内蒙古",
+    "english": "Holingol Huolinhe Airport"
+  },
+  {
+    "iata": "TAO",
+    "icao": "ZSQD",
+    "name": "青岛胶东国际机场",
+    "statName": "青岛/胶东",
+    "province": "山东",
+    "english": "Qingdao Jiaodong International Airport"
+  },
+  {
+    "iata": "AOG",
+    "icao": "ZYAS",
+    "name": "鞍山腾鳌机场",
+    "statName": "鞍山/腾鳌",
+    "province": "辽宁",
+    "english": "Anshan Teng'ao Airport / Anshan Air Base"
+  },
+  {
+    "iata": "HSC",
+    "icao": "ZGSG",
+    "name": "韶关丹霞机场",
+    "statName": "韶关/丹霞",
+    "province": "广东",
+    "english": "Shaoguan Danxia Airport"
+  },
+  {
+    "iata": "EJN",
+    "icao": "ZBEN",
+    "name": "额济纳旗桃来机场",
+    "statName": "额济纳旗/桃来",
+    "province": "内蒙古",
+    "english": "Ejin Banner Taolai Airport"
+  },
+  {
+    "iata": "HKG",
+    "icao": "VHHH",
+    "name": "香港国际机场",
+    "statName": "香港",
+    "province": "香港",
+    "english": "Hong Kong International Airport"
+  },
+  {
+    "iata": "JXA",
+    "icao": "ZYJX",
+    "name": "鸡西兴凯湖机场",
+    "statName": "鸡西/兴凯湖",
+    "province": "黑龙江",
+    "english": "Jixi Xingkaihu Airport"
+  },
+  {
+    "iata": "TXN",
+    "icao": "ZSTX",
+    "name": "黄山屯溪国际机场",
+    "statName": "黄山/屯溪",
+    "province": "安徽",
+    "english": "Huangshan Tunxi International Airport"
+  },
+  {
+    "iata": "HEK",
+    "icao": "ZYHE",
+    "name": "黑河瑷珲机场",
+    "statName": "黑河/瑷珲",
+    "province": "黑龙江",
+    "english": "Heihe Aihui Airport"
+  },
+  {
+    "iata": "HZH",
+    "icao": "ZUNP",
+    "name": "黔东南黎平机场",
+    "statName": "黔东南/黎平",
+    "province": "贵州",
+    "english": "Liping Airport"
+  },
+  {
+    "iata": "LLB",
+    "icao": "ZULB",
+    "name": "黔南荔波机场",
+    "statName": "黔南/荔波",
+    "province": "贵州",
+    "english": "Libo Airport"
+  },
+  {
+    "iata": "JIQ",
+    "icao": "ZUQJ",
+    "name": "黔江武陵山机场",
+    "statName": "黔江/武陵山",
+    "province": "重庆",
+    "english": "Qianjiang Wulingshan Airport"
+  },
+  {
+    "iata": "NDG",
+    "icao": "ZYQQ",
+    "name": "齐齐哈尔三家子机场",
+    "statName": "齐齐哈尔/三家子",
+    "province": "黑龙江",
+    "english": "Qiqihar Sanjiazi Airport"
+  }
+]
