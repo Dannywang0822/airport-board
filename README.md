@@ -22,7 +22,7 @@ npm run dev -- --port 43123
 docker compose up -d --build
 ```
 
-看板监听 `8787`。健康检查：`http://127.0.0.1:8787/api/health`。
+看板监听 `8787`，健康检查是 `http://127.0.0.1:8787/api/health`。不设置 `BASE_PATH` 时仍在网站根路径。
 
 ## 环境变量
 
@@ -36,10 +36,29 @@ docker compose up -d --build
 | `BOARD_DETAIL_LIMIT` | `20` | 每次刷新最多补多少条登机口 / 转盘 |
 | `BOARD_UPSTREAM_DELAY_MS` | `180` | 翻页之间的间隔 |
 | `UPSTREAM_BASE` | `https://www.avionio.com` | 时刻表站点，一般不用改 |
+| `BASE_PATH` | 空（网站根路径） | 构建时写入的 URL 前缀。门户用 `/apps/airport-board`。只在容器启动时改它不会改已经构建好的页面和静态资源 |
 
 浏览器大约每 30 秒问一次本服务。页面在后台时改为约 90 秒。上游压力由上面的缓存和间隔挡住，不由每个打开的屏幕各自打到数据源。
 
-## dannywang.cloud
+## 门户子路径
+
+同一套程序可以挂在现有 dannywang.cloud 门户后面：
+
+`https://dannywang.cloud/apps/airport-board/`
+
+门户登录仍由网站原有配置处理，这个看板自己不登录。Nginx 把该路径反代到 `127.0.0.1:8787`，示例在 `deploy/nginx.conf`（保留了 `flights.dannywang.cloud` 根路径示例）。`deploy/Caddyfile` 里有对应的注释片段。
+
+本地 `npm run dev` 和默认的 `docker compose up` 不设置 `BASE_PATH`，继续从网站根路径提供服务。
+
+门户要单独构建，因为 Next.js 在构建时把前缀写进路由、`/api/board` 和字体等静态地址：
+
+```bash
+BASE_PATH=/apps/airport-board docker compose up -d --build
+```
+
+构建参数和运行时的 `BASE_PATH` 要一致，健康检查才会打到 `/apps/airport-board/api/health`。换回根路径时去掉这个变量再重新构建。
+
+## dannywang.cloud 子域名
 
 建议用子域名，而不是把整站根路径让给看板：
 
@@ -76,9 +95,8 @@ Flightradar24 的 `airport.json` 在这台环境里会被 Cloudflare 拦住（40
 
 ## 还要你自己做的发布
 
-这里不能替你创建 GitHub 仓库，也不能 SSH 到你的服务器或改 DNS。代码在当前项目里。你本地可以：
+代码在 https://github.com/Dannywang0822/airport-board 。Gitea 镜像、Lighthouse 和 DNS 仍要在你自己的机器上做：
 
-1. 在 GitHub 新建空仓库，把这个项目推上去。
-2. 在自建 Gitea 上加一个镜像（Gitea 的仓库镜像，或你自己的 `git push`）。
-3. 在 Lighthouse 上拉下代码，执行 `docker compose up -d --build`。
-4. 把 `flights.dannywang.cloud` 指到那台机器，再启用 `deploy/` 里的 Caddy 或 Nginx 示例。
+1. 在 Lighthouse 上拉下 `main`。根路径用 `docker compose up -d --build`。门户子路径用 `BASE_PATH=/apps/airport-board docker compose up -d --build`。
+2. 在自建 Gitea 上加镜像。
+3. 子域名把 `flights.dannywang.cloud` 指到那台机器。门户则把 `deploy/nginx.conf` 里的 `/apps/airport-board/` 放进 dannywang.cloud 现有站点，登录仍走门户。

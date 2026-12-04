@@ -6,6 +6,7 @@ import { AuxList, FlightCards, FlightTable, standLabel } from "@/components/boar
 import { RouteCode, StatusMark } from "@/components/board/status-mark";
 import { Button } from "@/components/ui/button";
 import { AIRPORTS, DEFAULT_AIRPORT, findAirport } from "@/lib/airports";
+import { withBasePath } from "@/lib/base-path";
 import type { BoardPayload, Direction, Flight, StatusFilter } from "@/lib/types";
 
 const POLL_MS = 30_000;
@@ -105,7 +106,7 @@ export function BoardApp() {
 
     async function pull(isFirst: boolean) {
       try {
-        const response = await fetch(`/api/board?airport=${airportCode}`, { cache: "no-store" });
+        const response = await fetch(withBasePath(`/api/board?airport=${encodeURIComponent(airportCode)}`), { cache: "no-store" });
         if (!response.ok) throw new Error(`服务返回 ${response.status}`);
         const payload = (await response.json()) as BoardPayload;
         if (cancelled) return;

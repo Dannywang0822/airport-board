@@ -1,11 +1,16 @@
 services:
   board:
-    build: .
+    build:
+      context: .
+      args:
+        # Leave empty for the site root. Portal: BASE_PATH=/apps/airport-board
+        BASE_PATH: ${BASE_PATH:-}
     ports:
       - "8787:8787"
     environment:
       PORT: "8787"
       HOSTNAME: "0.0.0.0"
+      BASE_PATH: ${BASE_PATH:-}
       BOARD_REFRESH_SECONDS: "75"
       BOARD_PAGE_LIMIT: "12"
       BOARD_DETAIL_LIMIT: "20"

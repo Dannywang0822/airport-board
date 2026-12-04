@@ -8,3 +8,11 @@ flights.dannywang.cloud {
 	encode gzip
 	reverse_proxy 127.0.0.1:8787
 }
+
+# 门户子路径示例。放到 dannywang.cloud 站点里，且镜像用
+# BASE_PATH=/apps/airport-board 构建。不要用 handle_path，否则会剥掉前缀。
+# dannywang.cloud {
+# 	handle /apps/airport-board* {
+# 		reverse_proxy 127.0.0.1:8787
+# 	}
+# }
