@@ -7,8 +7,9 @@ import { LiveControls } from "@/components/board/live-controls";
 import { Button } from "@/components/ui/button";
 import { AIRPORTS, airportOptionLabel, airportProseLabel, DEFAULT_AIRPORT, findAirport } from "@/lib/airports";
 import { withBasePath } from "@/lib/base-path";
+import { BOARD_DAY_OPTIONS, allBoardFlights, boardDayDates, dayFlights, dayOptionLabel, readBoardDay } from "@/lib/board-day";
 import { emptySelectionMessage } from "@/lib/board-copy";
-import { STATUS_FILTERS, matchesStatusFilter, statusFilterLabel } from "@/lib/flights";
+import { STATUS_FILTERS, dayKeyLabel, matchesStatusFilter, statusFilterLabel } from "@/lib/flights";
 import {
   FLASH_MS,
   detectChangedFlightIds,
@@ -17,7 +18,7 @@ import {
   nextPollDelayMs,
   snapshotFlights,
 } from "@/lib/live-update";
-import type { BoardPayload, Direction, StatusFilter } from "@/lib/types";
+import type { BoardDayKey, BoardPayload, Direction, StatusFilter } from "@/lib/types";
 
 const STATUS_VALUES = STATUS_FILTERS.map((item) => item.value);
 
@@ -41,6 +42,7 @@ function readEnum<T extends string>(key: string, allowed: readonly T[], fallback
 
 export function BoardApp() {
   const [airportCode, setAirportCode] = useState(DEFAULT_AIRPORT);
+  const [day, setDay] = useState<BoardDayKey>("today");
   const [direction, setDirection] = useState<Direction>("departures");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [peer, setPeer] = useState("all");
@@ -66,6 +68,7 @@ export function BoardApp() {
 
   useEffect(() => {
     setAirportCode(readInitialAirport());
+    setDay(readBoardDay(new URLSearchParams(window.location.search).get("day")));
     setDirection(readEnum("flow", ["departures", "arrivals"] as const, "departures"));
     setStatus(readEnum("status", STATUS_VALUES, "all"));
     const storedPeer = new URLSearchParams(window.location.search).get("peer");
@@ -101,13 +104,14 @@ export function BoardApp() {
     if (!ready) return;
     const url = new URL(window.location.href);
     url.searchParams.set("airport", airportCode);
+    url.searchParams.set("day", day);
     url.searchParams.set("flow", direction);
     url.searchParams.set("status", status);
     if (peer === "all") url.searchParams.delete("peer");
     else url.searchParams.set("peer", peer);
     window.history.replaceState(null, "", url);
     window.localStorage.setItem("board-airport", airportCode);
-  }, [ready, airportCode, direction, status, peer]);
+  }, [ready, airportCode, day, direction, status, peer]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
@@ -235,11 +239,12 @@ export function BoardApp() {
   const offsetSeconds = board?.offsetSeconds ?? 28800;
   const zone = board?.zoneLabel ?? "GMT+8";
   const clock = useMemo(() => formatClock(now, offsetSeconds), [now, offsetSeconds]);
-  const departures = board?.departures ?? [];
-  const arrivals = board?.arrivals ?? [];
+  const dates = boardDayDates(board, now);
+  const departures = dayFlights(board, day, "departures");
+  const arrivals = dayFlights(board, day, "arrivals");
   const active = useMemo(
-    () => (direction === "departures" ? board?.departures ?? [] : board?.arrivals ?? []),
-    [board, direction],
+    () => dayFlights(board, day, direction),
+    [board, day, direction],
   );
 
   const peerOptions = useMemo(() => {
@@ -284,7 +289,7 @@ export function BoardApp() {
   const cancelledCount = counts.byLabel["取消"] ?? 0;
   const flowLabel = direction === "departures" ? "出发" : "到达";
   const peerLabel = direction === "departures" ? "目的地" : "始发地";
-  const hardFailure = Boolean(board && board.error && departures.length + arrivals.length === 0 && !board.stale);
+  const hardFailure = Boolean(board && board.error && allBoardFlights(board).length === 0 && !board.stale);
   const showEmpty = Boolean(board && !hardFailure && flights.length === 0);
   const fact = showEmpty
     ? emptySelectionMessage({
@@ -292,14 +297,22 @@ export function BoardApp() {
         direction,
         status,
         peer,
+        day,
+        date: dates[day],
       })
     : board && !hardFailure
-      ? `列表随机场、方向和状态筛选变化，并按间隔刷新。时刻为当地时间（${zone}）。`
+      ? `列表随机场、日期、方向和状态筛选变化，并按间隔刷新。时刻为当地时间（${zone}）。`
       : "";
 
   function chooseAirport(code: string) {
     setAirportCode(code);
     setPeer("all");
+  }
+
+  function chooseDay(value: BoardDayKey) {
+    setDay(value);
+    setPeer("all");
+    previous.current = new Map();
   }
 
   function chooseDirection(value: Direction) {
@@ -340,7 +353,7 @@ export function BoardApp() {
         <div>
           <h1 className="board-title">{airportProseLabel(airport.iata)}出发/到达看板</h1>
           <p className="meta" style={{ marginTop: 8 }}>
-            {airport.province} · 剩余航班 · 仅主航班
+            {airport.province} · {dayKeyLabel(day)} {dates[day]} · 00:00–23:59 · 仅主航班
           </p>
         </div>
         <div>
@@ -350,6 +363,16 @@ export function BoardApp() {
           </p>
         </div>
         <div className="controls">
+          <Segment
+            label="日期"
+            value={day}
+            onChange={chooseDay}
+            className="day-segment"
+            options={BOARD_DAY_OPTIONS.map((item) => ({
+              value: item.value,
+              label: dayOptionLabel(item.value, dates[item.value]),
+            }))}
+          />
           <Segment
             label="主题"
             value={theme}
@@ -436,7 +459,7 @@ export function BoardApp() {
       {flights.length > 0 ? (
         <div className="metrics">
           <Metric value={String(flights.length)} label="当前航班" detail={flowLabel} />
-          <Metric value={String(direction === "departures" ? departures.length : arrivals.length)} label={direction === "departures" ? "剩余出发" : "剩余到达"} />
+          <Metric value={String(direction === "departures" ? departures.length : arrivals.length)} label={direction === "departures" ? `${dayKeyLabel(day)}出发` : `${dayKeyLabel(day)}到达`} />
           <Metric value={String(delayedCount)} label="延误" tone={delayedCount > 0 ? "warning" : undefined} />
           <Metric value={String(cancelledCount)} label="取消" tone={cancelledCount > 0 ? "danger" : undefined} />
         </div>
@@ -468,7 +491,7 @@ export function BoardApp() {
           时刻为机场当地时间（这些机场是 {zone}）。延误指预计或实际比计划晚 15 分钟及以上。状态按标签显示并筛选：准点 ●、登机 ▶、延误 ▲、取消 ×、调时 ◆、备降 ↪、未知 ·。调时不会因为晚点被算进延误。来源没有写明登机、调时或备降时，不会猜。
         </p>
         <p className="note">
-          只保留主航班。Avionio 把代码共享标成子行的，整行丢掉，也不会把共享航班号叠到主航班上。已经起飞的出发、已经到达的到达不放在剩余列表里。登机口和转盘只在来源明细写明时显示。
+          只保留主航班。Avionio 把代码共享标成子行的，整行丢掉，也不会把共享航班号叠到主航班上。看板按北京时间保留昨日、当日、明日三天，每天覆盖 00:00–23:59。来源没有给出的时段保持空白，不补班次。已起飞、已到达的航班仍列出，并显示来源给出的实际时刻。登机口和转盘只在来源明细写明时显示。
         </p>
         <p className="note tabular">
           {board ? `上次更新 ${formatStamp(board.fetchedAt, board.offsetSeconds)} ${board.zoneLabel}` : "正在获取航班"}

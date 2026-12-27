@@ -1,5 +1,7 @@
 export type Direction = "departures" | "arrivals";
 
+export type BoardDayKey = "yesterday" | "today" | "tomorrow";
+
 export type StatusFilter =
   | "all"
   | "ontime"
@@ -28,6 +30,7 @@ export type Flight = {
   counterpart: string;
   counterpartName: string;
   scheduledAt: string;
+  localDate: string;
   scheduledLabel: string;
   estimatedLabel: string | null;
   actualLabel: string | null;
@@ -43,6 +46,12 @@ export type Flight = {
   cancelled: boolean;
 };
 
+export type BoardDaySlice = {
+  date: string;
+  departures: Flight[];
+  arrivals: Flight[];
+};
+
 export type BoardPayload = {
   airport: {
     iata: string;
@@ -56,6 +65,16 @@ export type BoardPayload = {
   partial: boolean;
   error: string | null;
   source: string;
+  dates: {
+    yesterday: string;
+    today: string;
+    tomorrow: string;
+  };
+  days: {
+    yesterday: BoardDaySlice;
+    today: BoardDaySlice;
+    tomorrow: BoardDaySlice;
+  };
   departures: Flight[];
   arrivals: Flight[];
   revision?: string;
