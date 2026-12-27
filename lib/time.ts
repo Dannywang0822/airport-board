@@ -87,9 +87,77 @@ export function localParts(now: Date, offsetSeconds: number): { year: number; mo
   };
 }
 
-/** Instant of 03:00 local on the next calendar day, so late red-eyes stay on the board. */
-export function remainingHorizon(now: Date, offsetSeconds: number): number {
+export const BOARD_ZONE_OFFSET = 28800;
+
+export const BOARD_DAY_KEYS = ["yesterday", "today", "tomorrow"] as const;
+
+function pad2(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+export function calendarDate(now: Date, offsetSeconds: number): string {
   const local = localParts(now, offsetSeconds);
-  const localEndAsUtc = Date.UTC(local.year, local.month, local.day + 1, 3, 0, 0);
-  return localEndAsUtc - offsetSeconds * 1000;
+  return `${local.year}-${pad2(local.month + 1)}-${pad2(local.day)}`;
+}
+
+export function addCalendarDays(date: string, days: number): string {
+  const year = Number(date.slice(0, 4));
+  const month = Number(date.slice(5, 7));
+  const day = Number(date.slice(8, 10));
+  const shifted = new Date(Date.UTC(year, month - 1, day + days));
+  return `${shifted.getUTCFullYear()}-${pad2(shifted.getUTCMonth() + 1)}-${pad2(shifted.getUTCDate())}`;
+}
+
+export function threeDayDates(
+  now: Date,
+  offsetSeconds: number = BOARD_ZONE_OFFSET,
+): { yesterday: string; today: string; tomorrow: string } {
+  const today = calendarDate(now, offsetSeconds);
+  return {
+    yesterday: addCalendarDays(today, -1),
+    today,
+    tomorrow: addCalendarDays(today, 1),
+  };
+}
+
+export function shortDateLabel(date: string): string {
+  return date.slice(5);
+}
+
+/** Avionio encodes the airport-local wall clock as if that clock were UTC. */
+export function avionioWallTs(date: string, clock = "00:00"): string {
+  const year = Number(date.slice(0, 4));
+  const month = Number(date.slice(5, 7));
+  const day = Number(date.slice(8, 10));
+  const hours = Number(clock.slice(0, 2));
+  const minutes = Number(clock.slice(3, 5));
+  return String(Date.UTC(year, month - 1, day, hours, minutes, 0));
+}
+
+export function dayStartMs(date: string, offsetSeconds: number): number {
+  return Date.parse(`${date}T00:00:00${offsetSuffix(offsetSeconds)}`);
+}
+
+export function dayEndMs(date: string, offsetSeconds: number): number {
+  return dayStartMs(addCalendarDays(date, 1), offsetSeconds) - 1;
+}
+
+export function instantOnCalendarDay(iso: string, date: string, offsetSeconds: number): boolean {
+  const when = Date.parse(iso);
+  if (Number.isNaN(when)) return false;
+  return when >= dayStartMs(date, offsetSeconds) && when <= dayEndMs(date, offsetSeconds);
+}
+
+export function localDateOf(iso: string, offsetSeconds: number): string {
+  const when = Date.parse(iso);
+  if (Number.isNaN(when)) return dateFallback(iso);
+  return calendarDate(new Date(when), offsetSeconds);
+}
+
+function dateFallback(iso: string): string {
+  return /^\d{4}-\d{2}-\d{2}/.test(iso) ? iso.slice(0, 10) : "1970-01-01";
+}
+
+export function isBoardDayKey(value: string | null | undefined): value is (typeof BOARD_DAY_KEYS)[number] {
+  return value === "yesterday" || value === "today" || value === "tomorrow";
 }

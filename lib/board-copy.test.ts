@@ -61,7 +61,7 @@ test("an empty status selection is one factual line", () => {
       status: "retimed",
       peer: "all",
     }),
-    "郑州新郑（CGO）当前没有状态为「调时」的剩余出发航班。",
+    "郑州新郑（CGO）当日没有状态为「调时」的出发航班。",
   );
   assert.equal(
     emptySelectionMessage({
@@ -70,7 +70,7 @@ test("an empty status selection is one factual line", () => {
       status: "all",
       peer: "SHA",
     }),
-    "郑州新郑（CGO）当前没有剩余来自上海虹桥（SHA）的航班。",
+    "郑州新郑（CGO）当日没有来自上海虹桥（SHA）的航班。",
   );
   assert.match(
     emptySelectionMessage({
@@ -79,7 +79,7 @@ test("an empty status selection is one factual line", () => {
       status: "boarding",
       peer: "CAN",
     }),
-    /郑州新郑（CGO）前往广州白云（CAN）的剩余航班里，没有状态为「登机」的记录。/,
+    /郑州新郑（CGO）当日前往广州白云（CAN）的航班里，没有状态为「登机」的记录。/,
   );
   assert.equal(
     emptySelectionMessage({
@@ -88,7 +88,7 @@ test("an empty status selection is one factual line", () => {
       status: "all",
       peer: "MXP",
     }),
-    "郑州新郑（CGO）当前没有剩余前往米兰马尔彭萨（MXP）的航班。",
+    "郑州新郑（CGO）当日没有前往米兰马尔彭萨（MXP）的航班。",
   );
   assert.equal(
     emptySelectionMessage({
@@ -97,6 +97,6 @@ test("an empty status selection is one factual line", () => {
       status: "all",
       peer: "ZZZ",
     }),
-    "郑州新郑（CGO）当前没有剩余前往ZZZ的航班。",
+    "郑州新郑（CGO）当日没有前往ZZZ的航班。",
   );
 });

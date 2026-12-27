@@ -1,3 +1,4 @@
+import { allBoardFlights } from "@/lib/board-day";
 import type { BoardPayload, Flight } from "@/lib/types";
 
 export const LIVE_POLL_MS = 10_000;
@@ -111,7 +112,7 @@ export function formatBeijingStamp(iso: string): string {
 }
 
 export function boardHasFlights(board: BoardPayload | null): boolean {
-  return Boolean(board && board.departures.length + board.arrivals.length > 0);
+  return allBoardFlights(board).length > 0;
 }
 
 export function keepBoardOnFailure(board: BoardPayload | null): boolean {

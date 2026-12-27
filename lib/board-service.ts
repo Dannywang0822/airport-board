@@ -1,19 +1,35 @@
 import { createHash } from "node:crypto";
 import { counterpartName, findAirport } from "@/lib/airports";
 import { parseFlightFacts, parseTimetable, type TimetablePage, type TimetableRow } from "@/lib/avionio";
-import { rowsToFlights } from "@/lib/flights";
-import { remainingHorizon, zoneLabel } from "@/lib/time";
-import type { BoardPayload, Direction, Flight } from "@/lib/types";
+import { flightsOnDate, rowsToFlights } from "@/lib/flights";
+import {
+  BOARD_DAY_KEYS,
+  avionioWallTs,
+  resolveLocalDate,
+  threeDayDates,
+  zoneLabel,
+} from "@/lib/time";
+import type { BoardDayKey, BoardDaySlice, BoardPayload, Direction, Flight } from "@/lib/types";
 
 const SOURCE = "Avionio 公开航班时刻";
 const USER_AGENT = "dannywang-airport-board/1.0 (+https://dannywang.cloud)";
 const WATCH_MS = 3 * 60 * 1000;
 const BACKGROUND_TICK_MS = 5_000;
 const MAX_CONCURRENT_BUILDS = 2;
+const YESTERDAY_REFRESH_MS = 10 * 60 * 1000;
+const TOMORROW_REFRESH_MS = 5 * 60 * 1000;
+
+type DayCache = {
+  storedAt: number;
+  slice: BoardDaySlice;
+  partial: boolean;
+  offsetSeconds: number;
+};
 
 type CacheEntry = {
   storedAt: number;
   payload: BoardPayload;
+  days: Partial<Record<BoardDayKey, DayCache>>;
 };
 
 type DetailCacheEntry = {
@@ -28,6 +44,8 @@ type BoardTestConfig = {
   refreshMs?: number;
   forceCooldownMs?: number;
   watchMs?: number;
+  yesterdayRefreshMs?: number;
+  tomorrowRefreshMs?: number;
   now?: () => number;
   background?: boolean;
 };
@@ -57,6 +75,22 @@ function refreshMs(): number {
   return numberEnv("BOARD_REFRESH_SECONDS", 75, 45, 600) * 1000;
 }
 
+function yesterdayRefreshMs(): number {
+  if (testConfig?.yesterdayRefreshMs != null) return testConfig.yesterdayRefreshMs;
+  return numberEnv("BOARD_YESTERDAY_REFRESH_SECONDS", YESTERDAY_REFRESH_MS / 1000, 75, 3600) * 1000;
+}
+
+function tomorrowRefreshMs(): number {
+  if (testConfig?.tomorrowRefreshMs != null) return testConfig.tomorrowRefreshMs;
+  return numberEnv("BOARD_TOMORROW_REFRESH_SECONDS", TOMORROW_REFRESH_MS / 1000, 75, 3600) * 1000;
+}
+
+function dayRefreshMs(day: BoardDayKey): number {
+  if (day === "yesterday") return yesterdayRefreshMs();
+  if (day === "tomorrow") return tomorrowRefreshMs();
+  return refreshMs();
+}
+
 function forceCooldownMs(): number {
   if (testConfig?.forceCooldownMs != null) return testConfig.forceCooldownMs;
   return numberEnv("BOARD_FORCE_COOLDOWN_SECONDS", 20, 10, 120) * 1000;
@@ -73,7 +107,7 @@ function backgroundEnabled(): boolean {
 }
 
 function pageLimit(): number {
-  return numberEnv("BOARD_PAGE_LIMIT", 12, 1, 16);
+  return numberEnv("BOARD_PAGE_LIMIT", 40, 1, 48);
 }
 
 function detailLimit(): number {
@@ -93,111 +127,181 @@ function sleep(ms: number): Promise<void> {
 }
 
 async function fetchText(url: string): Promise<string> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
-  try {
-    const response = await fetch(url, {
-      signal: controller.signal,
-      cache: "no-store",
-      headers: {
-        "User-Agent": USER_AGENT,
-        Accept: "text/html,application/xhtml+xml",
-        "Accept-Language": "en",
-      },
-    });
-    if (!response.ok) {
-      throw new Error(`上游返回 ${response.status}`);
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(url, {
+        signal: controller.signal,
+        cache: "no-store",
+        headers: {
+          "User-Agent": USER_AGENT,
+          Accept: "text/html,application/xhtml+xml",
+          "Accept-Language": "en",
+        },
+      });
+      if (!response.ok) {
+        throw new Error(`上游返回 ${response.status}`);
+      }
+      return await response.text();
+    } catch (error) {
+      lastError = error;
+      if (attempt < 2) await sleep(250 * (attempt + 1));
+    } finally {
+      clearTimeout(timer);
     }
-    return await response.text();
-  } finally {
-    clearTimeout(timer);
   }
+  throw lastError instanceof Error ? lastError : new Error("上游请求失败");
 }
 
-function directionUrl(iata: string, direction: Direction, ts: string | null, page: number | null): string {
+function directionUrl(iata: string, direction: Direction, ts: string, page: number | null): string {
   const base = `${upstreamBase()}/en/airport/${iata.toLowerCase()}/${direction}`;
-  if (!ts || page == null) return base;
+  if (page == null || page === 0) return `${base}?ts=${encodeURIComponent(ts)}`;
   return `${base}?ts=${encodeURIComponent(ts)}&page=${page}`;
 }
 
-async function loadDirection(iata: string, direction: Direction, now: Date): Promise<{ flights: Flight[]; partial: boolean; offsetSeconds: number }> {
-  let partial = false;
-  const firstHtml = await fetchText(directionUrl(iata, direction, null, null));
-  const first = parseTimetable(firstHtml);
+const DAY_FILL_CLOCKS = ["06:00", "12:00", "18:00", "23:00"];
+
+async function loadDayDirection(
+  iata: string,
+  direction: Direction,
+  date: string,
+): Promise<{ flights: Flight[]; partial: boolean; offsetSeconds: number }> {
+  const first = await fetchTimetablePage(iata, direction, date, "00:00", null);
   if (!first.boardDate && first.rows.length === 0) {
     throw new Error("上游页面里没有航班表");
   }
   const pages: TimetablePage[] = [first];
-  const ts = first.navTs;
   const seen = new Set(first.rows.map(rowKey));
+  let partial = await paginateDay(iata, direction, date, "00:00", first, pages, seen);
 
-  if (ts) {
-    for (const page of [-1, -2]) {
+  if (!dayCoveredThroughEnd(pages, date) && lastClockOnDate(pages, date) < "23:00") {
+    for (const clock of DAY_FILL_CLOCKS) {
+      if (lastClockOnDate(pages, date) >= clock) continue;
       await sleep(pageDelayMs());
+      let anchor: TimetablePage;
       try {
-        const html = await fetchText(directionUrl(iata, direction, ts, page));
-        const parsed = parseTimetable(html);
-        if (parsed.rows.length === 0) break;
-        pages.unshift(parsed);
-        for (const row of parsed.rows) seen.add(rowKey(row));
+        anchor = await fetchTimetablePage(iata, direction, date, clock, null);
       } catch {
         partial = true;
         break;
       }
+      const fresh = anchor.rows.filter((row) => !seen.has(rowKey(row)));
+      if (fresh.length === 0) continue;
+      for (const row of fresh) seen.add(rowKey(row));
+      pages.push({ ...anchor, rows: fresh });
+      partial = (await paginateDay(iata, direction, date, clock, anchor, pages, seen)) || partial;
+      if (dayCoveredThroughEnd(pages, date)) break;
     }
   }
 
-  const horizon = remainingHorizon(now, first.offsetSeconds);
-  let page = 1;
-  let guard = 0;
-  while (ts && page <= pageLimit() && guard < pageLimit()) {
-    guard += 1;
+  const rows = pages.flatMap((item) => item.rows);
+  const flights = flightsOnDate(
+    rowsToFlights({
+      rows,
+      direction,
+      airport: iata,
+      boardDate: first.boardDate ?? date,
+      offsetSeconds: first.offsetSeconds,
+      nameFor: counterpartName,
+    }),
+    date,
+  );
+
+  return { flights, partial, offsetSeconds: first.offsetSeconds };
+}
+
+async function fetchTimetablePage(
+  iata: string,
+  direction: Direction,
+  date: string,
+  clock: string,
+  page: number | null,
+): Promise<TimetablePage> {
+  const ts = avionioWallTs(date, clock);
+  return parseTimetable(await fetchText(directionUrl(iata, direction, ts, page)));
+}
+
+async function paginateDay(
+  iata: string,
+  direction: Direction,
+  date: string,
+  clock: string,
+  start: TimetablePage,
+  pages: TimetablePage[],
+  seen: Set<string>,
+): Promise<boolean> {
+  let partial = false;
+  let page = start.nextPage;
+  let fetched = 0;
+  while (page != null && fetched < pageLimit()) {
+    if (pagePastDate(pages[pages.length - 1], date)) break;
+    fetched += 1;
     await sleep(pageDelayMs());
     let parsed: TimetablePage;
     try {
-      parsed = parseTimetable(await fetchText(directionUrl(iata, direction, ts, page)));
+      parsed = await fetchTimetablePage(iata, direction, date, clock, page);
     } catch {
       partial = true;
       break;
     }
     const fresh = parsed.rows.filter((row) => !seen.has(rowKey(row)));
-    if (fresh.length === 0) break;
+    if (fresh.length === 0) {
+      if (parsed.nextPage == null || parsed.nextPage <= page) break;
+      page = parsed.nextPage;
+      continue;
+    }
     for (const row of fresh) seen.add(rowKey(row));
     pages.push({ ...parsed, rows: fresh });
-    const earliest = earliestInstant(fresh, parsed.boardDate ?? first.boardDate, first.offsetSeconds);
-    if (earliest != null && earliest > horizon) break;
     if (parsed.nextPage == null || parsed.nextPage <= page) break;
     page = parsed.nextPage;
   }
+  if (page != null && fetched >= pageLimit() && !pagePastDate(pages[pages.length - 1], date)) {
+    partial = true;
+  }
+  return partial;
+}
 
-  const rows = pages.flatMap((item) => item.rows);
-  const flights = rowsToFlights({
-    rows,
-    direction,
-    airport: iata,
-    boardDate: first.boardDate,
-    offsetSeconds: first.offsetSeconds,
-    nameFor: counterpartName,
-  }).filter((flight) => Date.parse(flight.scheduledAt) <= horizon);
+function dayCoveredThroughEnd(pages: TimetablePage[], date: string): boolean {
+  return pages.some((page) => pagePastDate(page, date));
+}
 
-  return { flights, partial, offsetSeconds: first.offsetSeconds };
+function lastClockOnDate(pages: TimetablePage[], date: string): string {
+  let latest = "00:00";
+  for (const page of pages) {
+    for (const row of page.rows) {
+      if (resolveLocalDate(row.dateText, page.boardDate) === date && row.scheduledClock > latest) {
+        latest = row.scheduledClock;
+      }
+    }
+  }
+  return latest;
+}
+
+function pagePastDate(page: TimetablePage, date: string): boolean {
+  if (page.rows.length === 0) return true;
+  const dates = page.rows.map((row) => resolveLocalDate(row.dateText, page.boardDate));
+  return dates.some((item) => item > date) && dates.every((item) => item >= date);
 }
 
 function rowKey(row: TimetableRow): string {
   return `${row.flight}|${row.dateText}|${row.scheduledClock}|${row.counterpart}`;
 }
 
-function earliestInstant(rows: TimetableRow[], boardDate: string | null, offsetSeconds: number): number | null {
-  const sample = rowsToFlights({
-    rows,
-    direction: "departures",
-    airport: "XXX",
-    boardDate,
-    offsetSeconds,
-    nameFor: (_iata, city) => city,
-  });
-  if (sample.length === 0) return null;
-  return Date.parse(sample[0].scheduledAt);
+async function loadDay(iata: string, date: string): Promise<DayCache> {
+  const departures = await loadDayDirection(iata, "departures", date);
+  const arrivals = await loadDayDirection(iata, "arrivals", date);
+  return {
+    storedAt: nowMs(),
+    slice: {
+      date,
+      departures: departures.flights,
+      arrivals: arrivals.flights,
+    },
+    partial: departures.partial || arrivals.partial,
+    offsetSeconds: departures.offsetSeconds || arrivals.offsetSeconds || 28800,
+  };
 }
 
 async function enrich(flights: Flight[], now: Date): Promise<void> {
@@ -263,8 +367,18 @@ function copyFacts(flight: Flight, facts: DetailCacheEntry): void {
   flight.terminal = facts.terminal;
 }
 
+function emptyDays(dates: { yesterday: string; today: string; tomorrow: string }): BoardPayload["days"] {
+  return {
+    yesterday: { date: dates.yesterday, departures: [], arrivals: [] },
+    today: { date: dates.today, departures: [], arrivals: [] },
+    tomorrow: { date: dates.tomorrow, departures: [], arrivals: [] },
+  };
+}
+
 function emptyPayload(iata: string, message: string): BoardPayload {
   const airport = findAirport(iata);
+  const dates = threeDayDates(new Date(nowMs()));
+  const days = emptyDays(dates);
   return {
     airport: {
       iata,
@@ -273,40 +387,121 @@ function emptyPayload(iata: string, message: string): BoardPayload {
     },
     zoneLabel: "GMT+8",
     offsetSeconds: 28800,
-    fetchedAt: new Date().toISOString(),
+    fetchedAt: new Date(nowMs()).toISOString(),
     stale: false,
     partial: false,
     error: message,
     source: SOURCE,
+    dates,
+    days,
     departures: [],
     arrivals: [],
   };
 }
 
-async function buildBoard(iata: string): Promise<BoardPayload> {
-  const airport = findAirport(iata);
-  if (!airport) {
-    return emptyPayload(iata, "不在民用运输机场列表里");
+function assemblePayload(
+  iata: string,
+  days: Partial<Record<BoardDayKey, DayCache>>,
+  dates: { yesterday: string; today: string; tomorrow: string },
+  fetchedAt: string,
+): BoardPayload {
+  const airport = findAirport(iata)!;
+  const slices = emptyDays(dates);
+  let partial = false;
+  let offsetSeconds = 28800;
+  for (const key of BOARD_DAY_KEYS) {
+    const cached = days[key];
+    if (!cached || cached.slice.date !== dates[key]) {
+      partial = true;
+      continue;
+    }
+    slices[key] = cached.slice;
+    partial = partial || cached.partial;
+    offsetSeconds = cached.offsetSeconds || offsetSeconds;
   }
-  const now = new Date();
-  const [departures, arrivals] = await Promise.all([
-    loadDirection(iata, "departures", now),
-    loadDirection(iata, "arrivals", now),
-  ]);
-  await enrich([...departures.flights, ...arrivals.flights], now);
-  const offsetSeconds = departures.offsetSeconds || arrivals.offsetSeconds || 28800;
   return {
     airport: { iata: airport.iata, name: airport.name, province: airport.province },
     zoneLabel: zoneLabel(offsetSeconds),
     offsetSeconds,
-    fetchedAt: now.toISOString(),
+    fetchedAt,
     stale: false,
-    partial: departures.partial || arrivals.partial,
+    partial,
     error: null,
     source: SOURCE,
-    departures: departures.flights,
-    arrivals: arrivals.flights,
+    dates,
+    days: slices,
+    departures: slices.today.departures,
+    arrivals: slices.today.arrivals,
   };
+}
+
+function currentDates(): { yesterday: string; today: string; tomorrow: string } {
+  return threeDayDates(new Date(nowMs()));
+}
+
+function dayIsStale(entry: CacheEntry | undefined, day: BoardDayKey, dates: { yesterday: string; today: string; tomorrow: string }): boolean {
+  const cached = entry?.days[day];
+  if (!cached || cached.slice.date !== dates[day]) return true;
+  return nowMs() - cached.storedAt >= dayRefreshMs(day);
+}
+
+function staleDays(entry: CacheEntry | undefined, force: boolean): BoardDayKey[] {
+  const dates = currentDates();
+  if (force || !entry) return [...BOARD_DAY_KEYS];
+  return BOARD_DAY_KEYS.filter((day) => dayIsStale(entry, day, dates));
+}
+
+async function buildBoard(
+  iata: string,
+  daysToLoad: BoardDayKey[],
+  previous?: CacheEntry,
+): Promise<{ payload: BoardPayload; days: Partial<Record<BoardDayKey, DayCache>> }> {
+  const airport = findAirport(iata);
+  if (!airport) {
+    return { payload: emptyPayload(iata, "不在民用运输机场列表里"), days: {} };
+  }
+  const now = new Date(nowMs());
+  const dates = threeDayDates(now);
+  const nextDays: Partial<Record<BoardDayKey, DayCache>> = { ...(previous?.days ?? {}) };
+
+  for (const day of BOARD_DAY_KEYS) {
+    const cached = nextDays[day];
+    if (cached && cached.slice.date !== dates[day]) delete nextDays[day];
+  }
+
+  const loaded: BoardDayKey[] = [];
+  let lastError: unknown;
+  for (const day of daysToLoad) {
+    try {
+      nextDays[day] = await loadDay(iata, dates[day]);
+      loaded.push(day);
+    } catch (error) {
+      lastError = error;
+      if (!nextDays[day] || nextDays[day]?.slice.date !== dates[day]) {
+        if (loaded.length === 0 && !previous) throw error;
+      }
+    }
+  }
+
+  if (loaded.length === 0) {
+    throw lastError instanceof Error ? lastError : new Error("上游请求失败");
+  }
+
+  const assembled = assemblePayload(iata, nextDays, dates, now.toISOString());
+  await enrich(
+    [
+      ...assembled.days.yesterday.departures,
+      ...assembled.days.yesterday.arrivals,
+      ...assembled.days.today.departures,
+      ...assembled.days.today.arrivals,
+      ...assembled.days.tomorrow.departures,
+      ...assembled.days.tomorrow.arrivals,
+    ],
+    now,
+  );
+  assembled.departures = assembled.days.today.departures;
+  assembled.arrivals = assembled.days.today.arrivals;
+  return { payload: assembled, days: nextDays };
 }
 
 export async function getBoard(iata: string, options?: { force?: boolean }): Promise<BoardPayload> {
@@ -318,24 +513,25 @@ export async function getBoard(iata: string, options?: { force?: boolean }): Pro
   const force = options?.force === true;
   const cached = boardCache.get(code);
   const age = cached ? nowMs() - cached.storedAt : Number.POSITIVE_INFINITY;
+  const needed = staleDays(cached, force);
 
   if (force) {
     if (cached && age < forceCooldownMs()) {
       return decorate(staleOrFresh(code, cached.payload), { refreshLimited: true });
     }
-    return decorate(await refreshAirport(code, cached));
+    return decorate(await refreshAirport(code, cached, needed));
   }
 
-  if (cached && age < refreshMs()) {
+  if (cached && needed.length === 0) {
     return decorate(staleOrFresh(code, cached.payload));
   }
 
   if (cached) {
-    void refreshAirport(code, cached);
+    void refreshAirport(code, cached, needed);
     return decorate(staleOrFresh(code, cached.payload), { refreshing: true });
   }
 
-  return decorate(await refreshAirport(code, cached));
+  return decorate(await refreshAirport(code, cached, needed));
 }
 
 function markWatched(code: string): void {
@@ -352,7 +548,7 @@ function staleOrFresh(code: string, payload: BoardPayload): BoardPayload {
   };
 }
 
-async function refreshAirport(code: string, cached: CacheEntry | undefined): Promise<BoardPayload> {
+async function refreshAirport(code: string, cached: CacheEntry | undefined, daysToLoad: BoardDayKey[]): Promise<BoardPayload> {
   const existing = inflight.get(code);
   if (existing) return existing;
 
@@ -360,11 +556,12 @@ async function refreshAirport(code: string, cached: CacheEntry | undefined): Pro
     .then(async () => {
       await acquireBuildSlot();
       try {
-        const payload = await buildBoard(code);
-        boardCache.set(code, { storedAt: nowMs(), payload });
+        const built = await buildBoard(code, daysToLoad.length > 0 ? daysToLoad : [...BOARD_DAY_KEYS], cached);
+        const storedAt = nowMs();
+        boardCache.set(code, { storedAt, payload: built.payload, days: built.days });
         lastRefreshError.delete(code);
         trimCache();
-        return payload;
+        return built.payload;
       } catch (error: unknown) {
         const message = error instanceof Error ? error.message : "上游请求失败";
         const latest = boardCache.get(code) ?? cached;
@@ -412,7 +609,8 @@ function decorate(payload: BoardPayload, extra?: Partial<BoardPayload>): BoardPa
   const code = payload.airport.iata;
   const cached = boardCache.get(code);
   const refreshing = extra?.refreshing ?? inflight.has(code);
-  const nextRefreshAt = cached ? new Date(cached.storedAt + refreshMs()).toISOString() : null;
+  const todayStoredAt = cached?.days.today?.storedAt ?? cached?.storedAt;
+  const nextRefreshAt = todayStoredAt ? new Date(todayStoredAt + refreshMs()).toISOString() : null;
   const decorated: BoardPayload = {
     ...payload,
     ...extra,
@@ -433,8 +631,12 @@ export function revisionOf(payload: BoardPayload): string {
     stale: payload.stale,
     partial: payload.partial,
     error: payload.error,
-    departures: payload.departures.map(flightRevision),
-    arrivals: payload.arrivals.map(flightRevision),
+    dates: payload.dates,
+    days: BOARD_DAY_KEYS.map((day) => ({
+      date: payload.days[day].date,
+      departures: payload.days[day].departures.map(flightRevision),
+      arrivals: payload.days[day].arrivals.map(flightRevision),
+    })),
   });
   return createHash("sha1").update(body).digest("hex").slice(0, 16);
 }
@@ -487,9 +689,10 @@ async function refreshWatchedAirports(): Promise<void> {
       continue;
     }
     const cached = boardCache.get(code);
-    if (cached && now - cached.storedAt < refreshMs()) continue;
+    const needed = staleDays(cached, false);
+    if (needed.length === 0) continue;
     if (inflight.has(code)) continue;
-    void refreshAirport(code, cached);
+    void refreshAirport(code, cached, needed);
   }
 }
 

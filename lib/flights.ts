@@ -1,5 +1,5 @@
 import type { TimetableRow } from "@/lib/avionio";
-import type { BoardStatus, Direction, Flight, StatusFilter } from "@/lib/types";
+import type { BoardDayKey, BoardStatus, Direction, Flight, StatusFilter } from "@/lib/types";
 import {
   isOperationalDelay,
   resolveLocalDate,
@@ -35,11 +35,6 @@ export function statusFilterLabel(filter: StatusFilter): string {
 export function matchesStatusFilter(flight: Pick<Flight, "statusLabel">, filter: StatusFilter): boolean {
   if (filter === "all") return true;
   return flight.statusLabel === statusFilterLabel(filter);
-}
-
-export function isCompleted(direction: Direction, kind: TimetableRow["kind"]): boolean {
-  if (direction === "departures") return kind === "departed";
-  return kind === "landed" || kind === "arrived";
 }
 
 export function presentStatus(
@@ -79,7 +74,6 @@ export function rowsToFlights(input: {
   const ranked = new Map<string, { flight: Flight; rank: number }>();
 
   for (const row of input.rows) {
-    if (isCompleted(input.direction, row.kind)) continue;
     const localDate = resolveLocalDate(row.dateText, input.boardDate);
     const origin = input.direction === "departures" ? input.airport : row.counterpart;
     const destination = input.direction === "departures" ? row.counterpart : input.airport;
@@ -101,6 +95,7 @@ export function rowsToFlights(input: {
       counterpart: row.counterpart,
       counterpartName: input.nameFor(row.counterpart, row.counterpartCity),
       scheduledAt,
+      localDate,
       scheduledLabel: row.scheduledClock,
       estimatedLabel,
       actualLabel,
@@ -123,6 +118,16 @@ export function rowsToFlights(input: {
   return [...ranked.values()]
     .map((item) => item.flight)
     .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt) || a.flight.localeCompare(b.flight));
+}
+
+export function flightsOnDate(flights: Flight[], date: string): Flight[] {
+  return flights.filter((flight) => flight.localDate === date);
+}
+
+export function dayKeyLabel(day: BoardDayKey): string {
+  if (day === "yesterday") return "昨日";
+  if (day === "tomorrow") return "明日";
+  return "当日";
 }
 
 function flightRank(row: TimetableRow, estimated: string | null, actual: string | null): number {

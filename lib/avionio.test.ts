@@ -87,7 +87,7 @@ test("delay is 15 minutes or more, and early is not a delay", () => {
   assert.equal(isOperationalDelay("23:50", "00:08", null), 18 >= 15);
 });
 
-test("codeshare child rows are dropped and departed flights are not remaining", () => {
+test("codeshare child rows are dropped and departed flights stay on the full-day board", () => {
   const page = parseTimetable(PAGE);
   assert.equal(page.offsetSeconds, 28800);
   assert.equal(page.boardDate, "2026-12-04");
@@ -102,7 +102,7 @@ test("codeshare child rows are dropped and departed flights are not remaining", 
     offsetSeconds: page.offsetSeconds,
     nameFor: (iata) => iata,
   });
-  assert.deepEqual(flights.map((flight) => flight.flight), ["FM9348", "CZ5746", "8L9563"]);
+  assert.deepEqual(flights.map((flight) => flight.flight), ["GJ8782", "FM9348", "CZ5746", "8L9563"]);
   const late = flights.find((flight) => flight.flight === "FM9348");
   assert.equal(late?.delayed, true);
   assert.equal(late?.statusLabel, "延误");
@@ -115,7 +115,10 @@ test("codeshare child rows are dropped and departed flights are not remaining", 
   assert.equal(slight?.delayed, true);
   assert.equal(flights.find((flight) => flight.flight === "8L9563")?.cancelled, true);
   assert.equal(flights.some((flight) => flight.flight === "MU1234"), false);
-  assert.equal(flights.some((flight) => flight.flight === "GJ8782"), false);
+  const departed = flights.find((flight) => flight.flight === "GJ8782");
+  assert.equal(departed?.actualLabel, "15:01");
+  assert.equal(departed?.statusLabel, "准点");
+  assert.equal(departed?.localDate, "2026-12-04");
 });
 
 test("flight detail keeps real gate and belt and ignores placeholders", () => {

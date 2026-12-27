@@ -457,10 +457,15 @@ html:not(.dark) {
   color: var(--accent);
 }
 
-.status-segment {
+.status-segment,
+.day-segment {
   display: flex;
   flex-wrap: wrap;
   max-width: 100%;
+}
+
+.day-segment .segment-btn {
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .airport-trigger,
