@@ -520,7 +520,74 @@ html:not(.dark) {
 
 .flight-table tr.flash td {
   background: var(--elevated);
-  animation: row-flash 400ms var(--ease) 1;
+  animation: row-flash var(--dur) var(--ease) 1;
+}
+
+.live-module {
+  padding: 14px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.live-status {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.live-phase {
+  font-size: var(--meta);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.live-phase[data-phase="live"] {
+  color: var(--ontime-dot);
+}
+
+.live-phase[data-phase="refreshing"],
+.live-phase[data-phase="loading"] {
+  color: var(--accent);
+}
+
+.live-phase[data-phase="paused"],
+.live-phase[data-phase="hidden"] {
+  color: var(--secondary);
+}
+
+.live-phase[data-phase="error"] {
+  color: var(--delayed);
+}
+
+.live-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.live-status .meta {
+  color: var(--secondary);
+}
+
+.live-btn {
+  background: var(--elevated);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.live-btn:hover {
+  background: var(--elevated);
+  color: var(--accent);
+}
+
+.live-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
 }
 
 .flight-cards {
@@ -544,6 +611,11 @@ html:not(.dark) {
   border-radius: 0;
   background: transparent;
   padding-top: 14px;
+}
+
+.flight-card.flash {
+  background: var(--elevated);
+  animation: row-flash var(--dur) var(--ease) 1;
 }
 
 .card-times {
@@ -679,7 +751,9 @@ html:not(.dark) {
 @media (prefers-reduced-motion: reduce) {
   .exception,
   .flight-table tr.flash td,
-  .segment-btn {
+  .flight-card.flash,
+  .segment-btn,
+  .live-btn {
     animation: none;
     transition: none;
   }

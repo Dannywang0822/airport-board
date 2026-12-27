@@ -3,14 +3,22 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AirportSelect, PeerSelect } from "@/components/board/airport-select";
 import { FlightCards, FlightTable } from "@/components/board/flight-views";
+import { LiveControls } from "@/components/board/live-controls";
 import { Button } from "@/components/ui/button";
 import { AIRPORTS, airportOptionLabel, airportProseLabel, DEFAULT_AIRPORT, findAirport } from "@/lib/airports";
 import { withBasePath } from "@/lib/base-path";
 import { emptySelectionMessage } from "@/lib/board-copy";
 import { STATUS_FILTERS, matchesStatusFilter, statusFilterLabel } from "@/lib/flights";
+import {
+  FLASH_MS,
+  detectChangedFlightIds,
+  keepBoardOnFailure,
+  livePhase,
+  nextPollDelayMs,
+  snapshotFlights,
+} from "@/lib/live-update";
 import type { BoardPayload, Direction, StatusFilter } from "@/lib/types";
 
-const POLL_MS = 30_000;
 const STATUS_VALUES = STATUS_FILTERS.map((item) => item.value);
 
 type Distance = "near" | "wall" | "far";
@@ -44,7 +52,17 @@ export function BoardApp() {
   const [failed, setFailed] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
   const [flashing, setFlashing] = useState<Set<string>>(new Set());
+  const [liveEnabled, setLiveEnabled] = useState(true);
+  const [hidden, setHidden] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const previous = useRef(new Map<string, string>());
+  const revision = useRef<string | null>(null);
+  const boardRef = useRef<BoardPayload | null>(null);
+  const errorCount = useRef(0);
+  const pullRef = useRef<(mode: "first" | "poll" | "force" | "resume") => Promise<void>>(async () => {});
+  const scheduleRef = useRef<() => void>(() => {});
+  const liveEnabledRef = useRef(true);
+  const flashTimer = useRef(0);
 
   useEffect(() => {
     setAirportCode(readInitialAirport());
@@ -58,6 +76,10 @@ export function BoardApp() {
     if (storedDistance === "wall" || storedDistance === "far" || storedDistance === "near") {
       setDistance(storedDistance);
     }
+    const live = window.localStorage.getItem("board-live") !== "0";
+    liveEnabledRef.current = live;
+    setLiveEnabled(live);
+    setHidden(document.visibilityState === "hidden");
     setReady(true);
   }, []);
 
@@ -93,55 +115,118 @@ export function BoardApp() {
   }, []);
 
   useEffect(() => {
+    boardRef.current = board;
+  }, [board]);
+
+  useEffect(() => {
+    if (!ready) return;
+    liveEnabledRef.current = liveEnabled;
+    window.localStorage.setItem("board-live", liveEnabled ? "1" : "0");
+    scheduleRef.current();
+  }, [ready, liveEnabled]);
+
+  useEffect(() => {
     if (!ready) return;
     let cancelled = false;
     let timer = 0;
+    previous.current = new Map();
+    revision.current = null;
+    errorCount.current = 0;
 
-    async function pull(isFirst: boolean) {
+    function applyPayload(payload: BoardPayload) {
+      const flights = [...payload.departures, ...payload.arrivals];
+      const changed = detectChangedFlightIds(previous.current, flights);
+      previous.current = snapshotFlights(flights);
+      revision.current = payload.revision ?? revision.current;
+      boardRef.current = payload;
+      if (changed.size > 0) {
+        setFlashing(changed);
+        window.clearTimeout(flashTimer.current);
+        flashTimer.current = window.setTimeout(() => setFlashing(new Set()), FLASH_MS);
+      }
+      setBoard(payload);
+      setFailed(payload.stale && payload.error ? payload.error : null);
+      errorCount.current = payload.stale && payload.error ? errorCount.current + 1 : 0;
+    }
+
+    async function pull(mode: "first" | "poll" | "force" | "resume") {
+      if (mode !== "poll") setRefreshing(true);
       try {
-        const response = await fetch(withBasePath(`/api/board?airport=${encodeURIComponent(airportCode)}`), { cache: "no-store" });
+        const params = new URLSearchParams({ airport: airportCode });
+        if (mode === "force") params.set("refresh", "1");
+        const headers: HeadersInit = {};
+        if (mode === "poll" && revision.current) headers["If-None-Match"] = `"${revision.current}"`;
+        const response = await fetch(withBasePath(`/api/board?${params.toString()}`), {
+          cache: "no-store",
+          headers,
+        });
+        if (response.status === 304) {
+          if (!cancelled) {
+            setFailed(null);
+            errorCount.current = 0;
+          }
+          return;
+        }
         if (!response.ok) throw new Error(`服务返回 ${response.status}`);
         const payload = (await response.json()) as BoardPayload;
         if (cancelled) return;
-        const nextStatuses = new Map<string, string>();
-        const changed = new Set<string>();
-        for (const flight of [...payload.departures, ...payload.arrivals]) {
-          nextStatuses.set(flight.id, `${flight.statusLabel}|${flight.estimatedLabel ?? ""}|${flight.gate ?? ""}|${flight.belt ?? ""}`);
-          const before = previous.current.get(flight.id);
-          if (before && before !== nextStatuses.get(flight.id)) changed.add(flight.id);
-        }
-        previous.current = nextStatuses;
-        if (changed.size > 0) {
-          setFlashing(changed);
-          window.setTimeout(() => setFlashing(new Set()), 400);
-        }
-        setBoard(payload);
-        setFailed(null);
+        applyPayload(payload);
       } catch (error) {
         if (cancelled) return;
-        setFailed(error instanceof Error ? error.message : "请求失败");
+        const message = error instanceof Error ? error.message : "请求失败";
+        errorCount.current += 1;
+        setFailed(message);
+        if (!keepBoardOnFailure(boardRef.current)) {
+          setBoard(null);
+        }
       } finally {
-        if (!cancelled && isFirst) setLoading(false);
+        if (!cancelled) {
+          setRefreshing(false);
+          if (mode === "first") setLoading(false);
+        }
       }
     }
 
-    setLoading(true);
-    void pull(true);
     function schedule() {
-      const hidden = document.visibilityState === "hidden";
+      window.clearTimeout(timer);
+      const delay = nextPollDelayMs({
+        liveEnabled: liveEnabledRef.current,
+        hidden: document.visibilityState === "hidden",
+        refreshing: Boolean(boardRef.current?.refreshing),
+        error: errorCount.current > 0,
+        errorCount: errorCount.current,
+      });
+      if (delay == null) return;
       timer = window.setTimeout(async () => {
-        await pull(false);
+        await pull("poll");
         if (!cancelled) schedule();
-      }, hidden ? 90_000 : POLL_MS);
+      }, delay);
     }
-    schedule();
+
+    pullRef.current = pull;
+    scheduleRef.current = schedule;
+    setLoading(true);
+    setRefreshing(true);
+    void pull("first").then(() => {
+      if (!cancelled) schedule();
+    });
+
     function onVisible() {
-      if (document.visibilityState === "visible") void pull(false);
+      const nextHidden = document.visibilityState === "hidden";
+      setHidden(nextHidden);
+      if (!nextHidden && liveEnabledRef.current) {
+        void pull("resume").then(() => {
+          if (!cancelled) schedule();
+        });
+      } else {
+        window.clearTimeout(timer);
+      }
     }
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
+      window.clearTimeout(flashTimer.current);
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [ready, airportCode]);
@@ -222,6 +307,33 @@ export function BoardApp() {
     setPeer("all");
   }
 
+  function toggleLive() {
+    setLiveEnabled((current) => {
+      const next = !current;
+      liveEnabledRef.current = next;
+      if (next && !hidden) {
+        void pullRef.current("resume").then(() => scheduleRef.current());
+      } else {
+        scheduleRef.current();
+      }
+      return next;
+    });
+  }
+
+  function refreshNow() {
+    void pullRef.current("force").then(() => scheduleRef.current());
+  }
+
+  const phase = livePhase({
+    hasBoard: Boolean(board),
+    loading,
+    refreshing: refreshing || Boolean(board?.refreshing),
+    liveEnabled,
+    hidden,
+    error: failed,
+  });
+  const clientFailure = Boolean(failed && board && !(board.stale && board.error === failed));
+
   return (
     <div className="board">
       <header className="board-head module">
@@ -260,6 +372,18 @@ export function BoardApp() {
           />
         </div>
       </header>
+
+      <LiveControls
+        phase={phase}
+        liveEnabled={liveEnabled}
+        fetchedAt={board?.fetchedAt ?? null}
+        nextRefreshAt={board?.nextRefreshAt ?? null}
+        now={now}
+        refreshing={refreshing}
+        canRetry={Boolean(failed)}
+        onToggleLive={toggleLive}
+        onRefresh={refreshNow}
+      />
 
       <section className="module filter-module" aria-label="筛选">
         <h2 className="section-label">筛选</h2>
@@ -303,6 +427,11 @@ export function BoardApp() {
 
       {fact ? <p className="fact" role="status">{fact}</p> : null}
       {board?.stale && board.error ? <p className="fact">{board.error}</p> : null}
+      {clientFailure ? (
+        <p className="fact live-error" role="alert">
+          更新异常，仍显示当前班表。{failed}
+        </p>
+      ) : null}
 
       {flights.length > 0 ? (
         <div className="metrics">
@@ -328,7 +457,7 @@ export function BoardApp() {
         {flights.length > 0 ? (
           <>
             <FlightTable flights={flights} direction={direction} flashing={flashing} />
-            <FlightCards flights={flights} direction={direction} />
+            <FlightCards flights={flights} direction={direction} flashing={flashing} />
           </>
         ) : null}
       </main>

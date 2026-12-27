@@ -104,15 +104,17 @@ export function FlightTable({
 export function FlightCards({
   flights,
   direction,
+  flashing,
 }: {
   flights: Flight[];
   direction: Direction;
+  flashing: Set<string>;
 }) {
   const gate = standLabel(direction);
   return (
     <div className="flight-cards">
       {flights.map((flight) => (
-        <article key={flight.id} className="flight-card">
+        <article key={flight.id} className={flashing.has(flight.id) ? "flight-card flash" : "flight-card"}>
           <div className={`flight-no tabular ${flight.cancelled ? "is-cancelled" : ""}`}>{flight.flight}</div>
           <span className="status-cell" data-status={flight.status}>
             <StatusMark status={flight.status} />
