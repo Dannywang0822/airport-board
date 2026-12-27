@@ -58,6 +58,12 @@ export type BoardPayload = {
   source: string;
   departures: Flight[];
   arrivals: Flight[];
+  revision?: string;
+  refreshSeconds?: number;
+  forceCooldownSeconds?: number;
+  nextRefreshAt?: string | null;
+  refreshing?: boolean;
+  refreshLimited?: boolean;
 };
 
 export type AirportRecord = {

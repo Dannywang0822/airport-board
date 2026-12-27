@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { counterpartName, findAirport } from "@/lib/airports";
 import { parseFlightFacts, parseTimetable, type TimetablePage, type TimetableRow } from "@/lib/avionio";
 import { rowsToFlights } from "@/lib/flights";
@@ -6,6 +7,9 @@ import type { BoardPayload, Direction, Flight } from "@/lib/types";
 
 const SOURCE = "Avionio 公开航班时刻";
 const USER_AGENT = "dannywang-airport-board/1.0 (+https://dannywang.cloud)";
+const WATCH_MS = 3 * 60 * 1000;
+const BACKGROUND_TICK_MS = 5_000;
+const MAX_CONCURRENT_BUILDS = 2;
 
 type CacheEntry = {
   storedAt: number;
@@ -20,9 +24,23 @@ type DetailCacheEntry = {
   failed: boolean;
 };
 
+type BoardTestConfig = {
+  refreshMs?: number;
+  forceCooldownMs?: number;
+  watchMs?: number;
+  now?: () => number;
+  background?: boolean;
+};
+
 const boardCache = new Map<string, CacheEntry>();
 const inflight = new Map<string, Promise<BoardPayload>>();
 const detailCache = new Map<string, DetailCacheEntry>();
+const watched = new Map<string, number>();
+const lastRefreshError = new Map<string, string>();
+let testConfig: BoardTestConfig | null = null;
+let backgroundTimer: ReturnType<typeof setInterval> | null = null;
+let activeBuilds = 0;
+const buildWaiters: Array<() => void> = [];
 
 function numberEnv(name: string, fallback: number, min: number, max: number): number {
   const parsed = Number(process.env[name]);
@@ -30,8 +48,28 @@ function numberEnv(name: string, fallback: number, min: number, max: number): nu
   return Math.min(max, Math.max(min, parsed));
 }
 
+function nowMs(): number {
+  return testConfig?.now?.() ?? Date.now();
+}
+
 function refreshMs(): number {
+  if (testConfig?.refreshMs != null) return testConfig.refreshMs;
   return numberEnv("BOARD_REFRESH_SECONDS", 75, 45, 600) * 1000;
+}
+
+function forceCooldownMs(): number {
+  if (testConfig?.forceCooldownMs != null) return testConfig.forceCooldownMs;
+  return numberEnv("BOARD_FORCE_COOLDOWN_SECONDS", 20, 10, 120) * 1000;
+}
+
+function watchMs(): number {
+  if (testConfig?.watchMs != null) return testConfig.watchMs;
+  return WATCH_MS;
+}
+
+function backgroundEnabled(): boolean {
+  if (testConfig?.background != null) return testConfig.background;
+  return process.env.BOARD_BACKGROUND_REFRESH !== "0";
 }
 
 function pageLimit(): number {
@@ -271,30 +309,77 @@ async function buildBoard(iata: string): Promise<BoardPayload> {
   };
 }
 
-export async function getBoard(iata: string): Promise<BoardPayload> {
+export async function getBoard(iata: string, options?: { force?: boolean }): Promise<BoardPayload> {
   const code = iata.trim().toUpperCase();
-  if (!findAirport(code)) return emptyPayload(code, "不在民用运输机场列表里");
+  if (!findAirport(code)) return decorate(emptyPayload(code, "不在民用运输机场列表里"));
+  markWatched(code);
+  ensureBackground();
+
+  const force = options?.force === true;
   const cached = boardCache.get(code);
-  if (cached && Date.now() - cached.storedAt < refreshMs()) return cached.payload;
+  const age = cached ? nowMs() - cached.storedAt : Number.POSITIVE_INFINITY;
+
+  if (force) {
+    if (cached && age < forceCooldownMs()) {
+      return decorate(staleOrFresh(code, cached.payload), { refreshLimited: true });
+    }
+    return decorate(await refreshAirport(code, cached));
+  }
+
+  if (cached && age < refreshMs()) {
+    return decorate(staleOrFresh(code, cached.payload));
+  }
+
+  if (cached) {
+    void refreshAirport(code, cached);
+    return decorate(staleOrFresh(code, cached.payload), { refreshing: true });
+  }
+
+  return decorate(await refreshAirport(code, cached));
+}
+
+function markWatched(code: string): void {
+  watched.set(code, nowMs());
+}
+
+function staleOrFresh(code: string, payload: BoardPayload): BoardPayload {
+  const error = lastRefreshError.get(code);
+  if (!error) return payload;
+  return {
+    ...payload,
+    stale: true,
+    error: `暂时连不上航班数据，仍显示 ${formatStamp(payload.fetchedAt, payload.zoneLabel)} 的班表。${error}`,
+  };
+}
+
+async function refreshAirport(code: string, cached: CacheEntry | undefined): Promise<BoardPayload> {
   const existing = inflight.get(code);
   if (existing) return existing;
 
-  const task = buildBoard(code)
-    .then((payload) => {
-      boardCache.set(code, { storedAt: Date.now(), payload });
-      trimCache();
-      return payload;
-    })
-    .catch((error: unknown) => {
-      const message = error instanceof Error ? error.message : "上游请求失败";
-      if (cached) {
-        return {
-          ...cached.payload,
-          stale: true,
-          error: `暂时连不上航班数据，仍显示 ${formatStamp(cached.payload.fetchedAt, cached.payload.zoneLabel)} 的班表。${message}`,
-        };
+  const task = Promise.resolve()
+    .then(async () => {
+      await acquireBuildSlot();
+      try {
+        const payload = await buildBoard(code);
+        boardCache.set(code, { storedAt: nowMs(), payload });
+        lastRefreshError.delete(code);
+        trimCache();
+        return payload;
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : "上游请求失败";
+        const latest = boardCache.get(code) ?? cached;
+        if (latest) {
+          lastRefreshError.set(code, message);
+          return {
+            ...latest.payload,
+            stale: true,
+            error: `暂时连不上航班数据，仍显示 ${formatStamp(latest.payload.fetchedAt, latest.payload.zoneLabel)} 的班表。${message}`,
+          };
+        }
+        return emptyPayload(code, `暂时拿不到航班数据，不会编造班次。${message}`);
+      } finally {
+        releaseBuildSlot();
       }
-      return emptyPayload(code, `暂时拿不到航班数据，不会编造班次。${message}`);
     })
     .finally(() => {
       inflight.delete(code);
@@ -302,6 +387,68 @@ export async function getBoard(iata: string): Promise<BoardPayload> {
 
   inflight.set(code, task);
   return task;
+}
+
+async function acquireBuildSlot(): Promise<void> {
+  if (activeBuilds < MAX_CONCURRENT_BUILDS) {
+    activeBuilds += 1;
+    return;
+  }
+  await new Promise<void>((resolve) => {
+    buildWaiters.push(() => {
+      activeBuilds += 1;
+      resolve();
+    });
+  });
+}
+
+function releaseBuildSlot(): void {
+  activeBuilds = Math.max(0, activeBuilds - 1);
+  const next = buildWaiters.shift();
+  if (next) next();
+}
+
+function decorate(payload: BoardPayload, extra?: Partial<BoardPayload>): BoardPayload {
+  const code = payload.airport.iata;
+  const cached = boardCache.get(code);
+  const refreshing = extra?.refreshing ?? inflight.has(code);
+  const nextRefreshAt = cached ? new Date(cached.storedAt + refreshMs()).toISOString() : null;
+  const decorated: BoardPayload = {
+    ...payload,
+    ...extra,
+    revision: revisionOf(payload),
+    refreshSeconds: refreshMs() / 1000,
+    forceCooldownSeconds: forceCooldownMs() / 1000,
+    nextRefreshAt,
+    refreshing,
+    refreshLimited: extra?.refreshLimited ?? false,
+  };
+  return decorated;
+}
+
+export function revisionOf(payload: BoardPayload): string {
+  const body = JSON.stringify({
+    airport: payload.airport.iata,
+    fetchedAt: payload.fetchedAt,
+    stale: payload.stale,
+    partial: payload.partial,
+    error: payload.error,
+    departures: payload.departures.map(flightRevision),
+    arrivals: payload.arrivals.map(flightRevision),
+  });
+  return createHash("sha1").update(body).digest("hex").slice(0, 16);
+}
+
+function flightRevision(flight: Flight): string {
+  return [
+    flight.id,
+    flight.statusLabel,
+    flight.estimatedLabel ?? "",
+    flight.actualLabel ?? "",
+    flight.gate ?? "",
+    flight.belt ?? "",
+    flight.scheduledLabel,
+  ].join("|");
 }
 
 function trimCache(): void {
@@ -324,6 +471,72 @@ function formatStamp(iso: string, zone: string): string {
   return `${time} ${zone}`;
 }
 
-export function healthSnapshot(): { ok: true; refreshSeconds: number; source: string } {
-  return { ok: true, refreshSeconds: refreshMs() / 1000, source: SOURCE };
+function ensureBackground(): void {
+  if (!backgroundEnabled() || backgroundTimer) return;
+  backgroundTimer = setInterval(() => {
+    void refreshWatchedAirports();
+  }, BACKGROUND_TICK_MS);
+  backgroundTimer.unref?.();
+}
+
+async function refreshWatchedAirports(): Promise<void> {
+  const now = nowMs();
+  for (const [code, seenAt] of watched) {
+    if (now - seenAt > watchMs()) {
+      watched.delete(code);
+      continue;
+    }
+    const cached = boardCache.get(code);
+    if (cached && now - cached.storedAt < refreshMs()) continue;
+    if (inflight.has(code)) continue;
+    void refreshAirport(code, cached);
+  }
+}
+
+function stopBackground(): void {
+  if (!backgroundTimer) return;
+  clearInterval(backgroundTimer);
+  backgroundTimer = null;
+}
+
+export function healthSnapshot(): {
+  ok: true;
+  refreshSeconds: number;
+  forceCooldownSeconds: number;
+  source: string;
+} {
+  return {
+    ok: true,
+    refreshSeconds: refreshMs() / 1000,
+    forceCooldownSeconds: forceCooldownMs() / 1000,
+    source: SOURCE,
+  };
+}
+
+export function configureBoardForTests(config: BoardTestConfig | null): void {
+  testConfig = config;
+}
+
+export function resetBoardStateForTests(): void {
+  boardCache.clear();
+  inflight.clear();
+  detailCache.clear();
+  watched.clear();
+  lastRefreshError.clear();
+  activeBuilds = 0;
+  buildWaiters.length = 0;
+  stopBackground();
+  testConfig = null;
+}
+
+export function boardRuntimeSnapshotForTests(): {
+  cacheSize: number;
+  inflight: number;
+  watched: string[];
+} {
+  return {
+    cacheSize: boardCache.size,
+    inflight: inflight.size,
+    watched: [...watched.keys()],
+  };
 }
